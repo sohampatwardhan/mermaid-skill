@@ -1,5 +1,7 @@
 # Mermaid Skill
 
+[![skills.sh](https://skills.sh/b/sohampatwardhan/mermaid-skill)](https://skills.sh/sohampatwardhan/mermaid-skill)
+
 An [Agent Skills](https://agentskills.io/specification)-compatible skill for authoring,
 validating, and deterministically generating [Mermaid](https://mermaid.js.org/) diagrams. Built
 for Claude Code, and portable to any tool that reads the open `SKILL.md` format. The skill is
@@ -27,7 +29,7 @@ catalog file per diagram type.
 
 ### With the `skills` CLI
 
-Install with the [`skills` CLI](https://github.com/vercel-labs/skills) (Node.js 22.20 or later). It records the source, so `npx skills update` keeps the skill current:
+The skill is listed on [skills.sh](https://skills.sh/sohampatwardhan/mermaid-skill/mermaid). Install with the [`skills` CLI](https://github.com/vercel-labs/skills) (Node.js 22.20 or later). It records the source, so `npx skills update` keeps the skill current:
 
 ```bash
 # Global install for every agent the CLI detects
