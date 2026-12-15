@@ -1,0 +1,10 @@
+{
+  "name": "mermaid-skill-deps-beta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned render line (Mermaid v13 beta)",
+  "dependencies": {
+    "mermaid": "13.0.0-beta.6",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

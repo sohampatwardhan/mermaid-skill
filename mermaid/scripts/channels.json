@@ -1,0 +1,4 @@
+{
+  "stable": { "npmTag": "latest", "version": "12.4.1", "role": "compat", "deps": "deps/stable" },
+  "beta":   { "npmTag": "v13-beta", "version": "13.0.0-beta.6", "role": "render", "deps": "deps/beta" }
+}
