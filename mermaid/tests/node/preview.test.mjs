@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { get } from "node:http";
-import { createServer } from "node:net";
+import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -187,7 +187,7 @@ test("write → event within 1 s", async () => {
     writeFileSync(file, BAD_GANTT);
     const ev = await sub.waitFor((e) => e.path.endsWith("x.mmd") && e.diagrams[0].ok === false, 1000);
     const ms = Math.round(ev.at - t0);
-    console.log(`# measured write->event latency: ${ms} ms`);
+    console.log(`# measured write->first-event latency: ${ms} ms`);
     assert.ok(ms < 1000);
     assert.equal(ev.diagrams[0].error.line, 4);
     assert.equal(ev.diagrams[0].type, "gantt");
@@ -337,4 +337,65 @@ test("SIGINT exits 0", async () => {
   await subscribe(s);
   s.child.kill("SIGINT");
   assert.equal(await Promise.race([s.exited, sleep(5000).then(() => "timeout")]), 0);
+});
+
+test("a change sends compat:null first, then the full object", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  const file = join(dir, "x.mmd");
+  writeFileSync(file, OK_FLOW);
+  const s = await start([file, "--port", "0"]);
+  try {
+    const sub = await subscribe(s);
+    writeFileSync(file, "pie\n  \"a\" : 1\n");
+    const first = await sub.waitFor((e) => e.diagrams[0]?.type === "pie");
+    assert.equal(first.diagrams[0].compat, null);
+    assert.ok(first.diagrams[0].svg.startsWith("<svg"));
+    const full = await sub.waitFor((e) => e.diagrams[0]?.type === "pie" && e.diagrams[0].compat !== null);
+    assert.equal(full.diagrams[0].compat.ok, true);
+    assert.ok(s.events.indexOf(first) < s.events.indexOf(full));
+    assert.equal((await state(s)).files[0].diagrams[0].compat.ok, true);
+  } finally {
+    await stop(s);
+  }
+});
+
+test("a malformed request target gets 400 and the server survives", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  writeFileSync(join(dir, "a.mmd"), OK_FLOW);
+  const s = await start([dir, "--port", "0"]);
+  try {
+    const reply = await new Promise((resolve, reject) => {
+      const sock = connect(s.port, "127.0.0.1", () => sock.write(`GET //[ HTTP/1.1\r\nHost: 127.0.0.1:${s.port}\r\nConnection: close\r\n\r\n`));
+      let b = "";
+      sock.on("data", (d) => (b += d));
+      sock.on("close", () => resolve(b));
+      sock.on("error", reject);
+    });
+    assert.match(reply, /^HTTP\/1\.1 400/);
+    assert.equal((await state(s)).files.length, 1);
+    assert.equal(s.stderr, "");
+  } finally {
+    await stop(s);
+  }
+});
+
+test("page themes the SVG variables for dark mode and resyncs on open", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  writeFileSync(join(dir, "a.mmd"), OK_FLOW);
+  const s = await start([dir, "--port", "0"]);
+  try {
+    const { body } = await getText(s.url + "/");
+    const dark = /@media\(prefers-color-scheme:dark\)\{\.svg\{([^}]*)\}/.exec(body);
+    assert.ok(dark, "dark block that targets the svg container");
+    for (const v of ["mainBkg", "primaryBorderColor", "primaryTextColor", "textColor", "lineColor"]) assert.ok(dark[1].includes(`--mermaid-${v}:`), v);
+    // the variables the rendered SVG actually reads
+    const { svg } = (await state(s)).files[0].diagrams[0];
+    for (const v of ["mainBkg", "primaryBorderColor", "lineColor"]) assert.ok(svg.includes(`--mermaid-${v}`), v);
+    assert.match(body, /es\.onopen=\(\)=>\{[^}]*resync\(\)/);
+  } finally {
+    await stop(s);
+  }
 });

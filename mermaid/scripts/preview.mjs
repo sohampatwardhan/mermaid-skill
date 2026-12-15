@@ -59,12 +59,13 @@ const files = new Map(); // path -> { path, missing, diagrams }
 const clients = new Set();
 const gen = new Map(); // path -> latest refresh generation, so a slow render never overwrites a newer one
 
+// Phase one renders with v13 (diagrams carry compat: null); finish() adds the v12 parse check.
 async function build(path) {
   let text;
   try {
     text = readFileSync(path, "utf8");
   } catch (e) {
-    if (e.code === "ENOENT" || e.code === "EISDIR") return { path, missing: true, diagrams: [] };
+    if (e.code === "ENOENT" || e.code === "EISDIR") return { file: { path, missing: true, diagrams: [] }, finish: null };
     throw e;
   }
   const md = isMd(path);
@@ -78,18 +79,15 @@ async function build(path) {
       : await renderDiagram(item.source, { svgFlavor: "themable" });
     rendered.push({ ...item, blank, r, typeId: catalogTypeId(item.source) });
   }
-  const checked = rendered.filter((i) => !i.blank);
-  const compat = await compatCheck(checked.map((i) => i.source)).catch((e) => checked.map(() => ({ ok: true, line: null, message: `v12 check unavailable: ${e.message}` })));
   const diagrams = rendered.map((it, index) => {
     const off = offset(it);
-    const c = it.blank ? null : compat[checked.indexOf(it)];
     const d = {
       index,
       line: it.startLine,
       type: it.typeId ?? (it.r.type || "unknown"),
       ok: it.r.ok,
       ms: it.r.ms,
-      compat: c && { ok: c.ok, line: c.line === null ? null : c.line + off, message: c.message && shiftLineRefs(c.message, off) },
+      compat: null,
       beta: typeStatus(it.typeId)?.status === "beta",
     };
     if (it.r.ok) d.svg = it.r.svg;
@@ -99,22 +97,41 @@ async function build(path) {
     }
     return d;
   });
-  return { path, missing: false, diagrams };
+  const file = { path, missing: false, diagrams };
+  const finish = async () => {
+    const checked = rendered.filter((i) => !i.blank);
+    const results = await compatCheck(checked.map((i) => i.source)).catch((e) =>
+      checked.map(() => ({ ok: null, line: null, message: `v12 check unavailable: ${String(e.message).split("\n")[0]}` })),
+    );
+    return {
+      ...file,
+      diagrams: diagrams.map((d, n) => {
+        const c = rendered[n].blank ? null : results[checked.indexOf(rendered[n])];
+        const off = offset(rendered[n]);
+        return { ...d, compat: c && { ok: c.ok, line: c.line === null ? null : c.line + off, message: c.message && shiftLineRefs(c.message, off) } };
+      }),
+    };
+  };
+  return { file, finish };
 }
 
 async function refresh(path, { emit = true } = {}) {
   const g = (gen.get(path) ?? 0) + 1;
   gen.set(path, g);
-  let file;
+  const publish = (file) => {
+    files.set(path, file);
+    if (emit) for (const res of clients) res.write(`event: file\ndata: ${JSON.stringify(file)}\n\n`);
+  };
   try {
-    file = await build(path);
+    const { file, finish } = await build(path);
+    if (gen.get(path) !== g) return;
+    if (!finish) return publish(file);
+    if (emit) publish(file);
+    const full = await finish();
+    if (gen.get(path) === g) publish(full);
   } catch (e) {
     process.stderr.write(`preview: ${path}: ${String(e.message).split("\n")[0]}\n`);
-    return;
   }
-  if (gen.get(path) !== g) return;
-  files.set(path, file);
-  if (emit) for (const res of clients) res.write(`event: file\ndata: ${JSON.stringify(file)}\n\n`);
 }
 
 // Tracked files from the roots, scanned once at start.
@@ -165,6 +182,7 @@ h2{font:600 15px ui-monospace,monospace;margin:2rem 0 .5rem;display:flex;gap:.75
 .svg{overflow:auto;margin-top:.5rem}.svg svg{max-width:100%;height:auto}.stale svg{opacity:.35}
 .err{color:var(--bad);font:13px ui-monospace,monospace;white-space:pre-wrap;margin-top:.5rem}
 .empty{color:var(--mut);margin-top:2rem}
+@media(prefers-color-scheme:dark){.svg{--mermaid-mainBkg:#2b2f3d;--mermaid-primaryBorderColor:#8e94f2;--mermaid-primaryTextColor:#e6e8eb;--mermaid-textColor:#e6e8eb;--mermaid-lineColor:#c3c8d2;--mermaid-background:#14161a;--mermaid-dropShadow:none}}
 </style>
 <body><div id="hdr" class="live down">○ reconnecting</div><div id="root"><p class="empty">loading…</p></div>
 <script>
@@ -175,7 +193,9 @@ function card(path,d){
   const k=path+"#"+d.index;if(d.ok)good.set(k,d.svg);
   const c=el("div","card"),m=el("div","meta");
   m.append(el("span","",d.type),el("span","",d.ms+" ms"));
-  if(d.compat)m.append(el("span","",d.compat.ok?"v12 ok":"v12 "+(d.compat.line===null?"":"line "+d.compat.line+": ")+d.compat.message));
+  if(d.compat){const c=d.compat,v=el("span","",c.ok===null?"v12 unchecked":c.ok?"v12 ok":"v12 "+(c.line===null?"":"line "+c.line+": ")+c.message);
+    if(c.ok===null)v.title=c.message;m.append(v);}
+  else if(d.type!=="empty")m.append(el("span","","v12 \\u2026"));
   if(d.beta)m.append(el("span","beta","beta type"));
   m.append(el("span","","line "+d.line));
   c.append(m);
@@ -190,10 +210,10 @@ function show(f){
   const h=el("h2","",f.path);if(f.missing)h.append(el("span","gone","missing"));
   s.replaceChildren(h,...f.diagrams.map(d=>card(f.path,d)));
 }
-fetch("/state").then(r=>r.json()).then(st=>{root.replaceChildren();st.files.forEach(show);
-  if(!st.files.length)root.append(el("p","empty","no diagrams yet"));});
+function resync(){fetch("/state").then(r=>r.json()).then(st=>{root.replaceChildren();secs.clear();st.files.forEach(show);
+  if(!st.files.length)root.append(el("p","empty","no diagrams yet"));});}
 const es=new EventSource("/events");
-es.onopen=()=>{hdr.textContent="\\u25cf live";hdr.className="live"};
+es.onopen=()=>{hdr.textContent="\\u25cf live";hdr.className="live";resync()};
 es.onerror=()=>{hdr.textContent="\\u25cb reconnecting";hdr.className="live down"};
 es.addEventListener("file",e=>show(JSON.parse(e.data)));
 </script></html>`;
@@ -201,7 +221,12 @@ es.addEventListener("file",e=>show(JSON.parse(e.data)));
 const server = createServer((req, res) => {
   const host = req.headers.host ?? "";
   if (!new RegExp(`^(127\\.0\\.0\\.1|localhost)(:${port})?$`).test(host)) return void res.writeHead(403).end();
-  const url = new URL(req.url, "http://x").pathname;
+  let url;
+  try {
+    url = new URL(req.url, "http://x").pathname;
+  } catch {
+    return void res.writeHead(400).end();
+  }
   const base = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
   if (url === "/") {
     res.writeHead(200, {
