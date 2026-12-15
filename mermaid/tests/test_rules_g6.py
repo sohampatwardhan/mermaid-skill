@@ -13,7 +13,7 @@ import json
 import pytest
 
 import builder_harness as h
-from skill_docs import HAVE_CLI, load_render
+from skill_docs import HAVE_SEE, load_render
 
 render = load_render()
 IRError = render.IRError
@@ -152,7 +152,7 @@ def test_railroad_corpus_in_every_notation() -> None:
     assert not problems, "\n".join(problems)
 
 
-@pytest.mark.skipif(not HAVE_CLI, reason="needs Node and the pinned Mermaid 12.0.0 parser")
+@pytest.mark.skipif(not HAVE_SEE, reason="needs Node (see renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1)")
 def test_railroad_corpus_in_every_notation_renders() -> None:
     _, cases = railroad_corpus_cases()
     problems = h.run_batch(cases)

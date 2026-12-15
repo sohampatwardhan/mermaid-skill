@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,18 +17,13 @@ REFERENCE = SKILL_DIR / "reference"
 SYNTAX_DIR = REFERENCE / "syntax"
 CATALOG_DIR = REFERENCE / "catalog"
 COVERAGE = REFERENCE / "coverage.md"
-CHECK = SKILL_DIR / "scripts" / "check.sh"
-PARSER = SKILL_DIR / "scripts" / "mermaid-parse.mjs"
-BASH = shutil.which("bash") or "/bin/bash"
+SEE = SKILL_DIR / "scripts" / "see.mjs"
+NODE = shutil.which("node")
 
-# check.sh validates by parsing with the pinned Mermaid 12.0.0 (Node + mermaid@12.0.0 + jsdom),
-# no browser. The parse-dependent tests need Node and a way to reach the pin: either a
-# node_modules via MERMAID_PARSE_NODE_MODULES, or npm so check.sh can install it once. HAVE_CLI
-# keeps its name as the "can we actually validate?" gate the test modules already branch on.
-HAVE_CLI = bool(
-    shutil.which("node")
-    and (os.environ.get("MERMAID_PARSE_NODE_MODULES") or shutil.which("npm"))
-)
+# `see` validates a diagram only if it renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1. Both
+# lines are Node packages that scripts/lib/deps.mjs installs once (conftest provisions them, or
+# MERMAID_SKILL_DEPS points at a prebuilt tree), so the parse-dependent tests need only Node.
+HAVE_SEE = bool(NODE)
 
 SECTIONS = (
     "Keywords",
@@ -199,8 +194,20 @@ def builder_state(text: str) -> str:
     return match.group(1) if match else ""
 
 
-def run_check_markdown(*files: Path, timeout: int = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [BASH, str(CHECK), "--markdown", *map(str, files)],
-        capture_output=True, text=True, timeout=timeout,
-    )
+def run_see_markdown(*files: Path, timeout: int = 600) -> subprocess.CompletedProcess:
+    """Run `node scripts/see.mjs` once per file; the result merges stdout and stderr in order.
+
+    PNGs go to a throwaway --out directory, so the suite never writes to the user's cache. The
+    return code is the highest per-file code (0 only if every file passed).
+    """
+    stdout, stderr, code = [], [], 0
+    with tempfile.TemporaryDirectory() as out:
+        for file in files:
+            result = subprocess.run(
+                [NODE or "node", str(SEE), str(file), "--out", out],
+                capture_output=True, text=True, timeout=timeout,
+            )
+            stdout.append(result.stdout)
+            stderr.append(result.stderr)
+            code = max(code, result.returncode)
+    return subprocess.CompletedProcess(["see", *map(str, files)], code, "".join(stdout), "".join(stderr))

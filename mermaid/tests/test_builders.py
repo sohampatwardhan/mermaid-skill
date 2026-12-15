@@ -2,9 +2,8 @@
 
 Per type: minimal and maximal fixtures serialize deterministically, the maximal fixtures cover
 every catalog feature id, every text field takes the corpus, unknown keys and bad values fail
-at the right JSON path, and every accepted source parses with the pinned Mermaid 12.0.0 in one
-`check.sh --markdown` batch. "Accepted IR parses" is the reliability bar: unrepresentable input
-is rejected with a JSON path, and everything accepted parses with the pin.
+at the right JSON path, and every accepted source passes `see` in one batch. The bar is "renders on v13 and parses on
+v12.4.1": unrepresentable input is rejected with a JSON path, and everything accepted clears both.
 """
 
 from __future__ import annotations
@@ -12,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 import builder_harness as h
-from skill_docs import HAVE_CLI, coverage_rows, load_render
+from skill_docs import HAVE_SEE, coverage_rows, load_render
 
 render = load_render()
 
@@ -75,10 +74,10 @@ def test_strictness(type_id: str) -> None:
     assert not problems, "\n".join(problems)
 
 
-@pytest.mark.skipif(not HAVE_CLI, reason="needs Node and the pinned Mermaid 12.0.0 parser")
+@pytest.mark.skipif(not HAVE_SEE, reason="needs Node (see renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1)")
 @pytest.mark.parametrize("type_id", KEPT)
-def test_pinned_check(type_id: str) -> None:
-    """Every fixture and every accepted corpus substitution parses, in one check.sh run."""
+def test_see_batch(type_id: str) -> None:
+    """Every fixture and every accepted corpus substitution parses, in one see run."""
     _, cases = all_cases(BY_TYPE[type_id])
     assert cases, "nothing to check"
     problems = h.run_batch(cases)

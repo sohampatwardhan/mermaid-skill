@@ -68,8 +68,8 @@ def test_no_per_type_syntax_beyond_the_index() -> None:
 
 def test_skill_states_the_check_rule() -> None:
     text = SKILL.read_text()
-    assert "scripts/check.sh" in text
-    assert "12.0.0" in text
+    assert "scripts/see.mjs" in text
+    assert "12.4.1" in text
     assert "unverified" in text  # 2.7: say once that an unchecked diagram is unverified
 
 

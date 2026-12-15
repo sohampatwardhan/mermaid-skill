@@ -10,11 +10,10 @@ from __future__ import annotations
 
 import copy
 import json
-import subprocess
 
 import pytest
 
-from skill_docs import BASH, CHECK, HAVE_CLI, SKILL_DIR, load_render
+from skill_docs import HAVE_SEE, SKILL_DIR, load_render, run_see_markdown
 
 render = load_render()
 IRError = render.IRError
@@ -903,12 +902,12 @@ def test_st_start_to_end_is_rejected() -> None:
     assert _st_error_path(_st_doc(states=[{"id": "A"}], transitions=[{"from": "[*]", "to": "[*]"}])) == "/transitions/0/to"
 
 
-@pytest.mark.skipif(not HAVE_CLI, reason="needs Node and the pinned Mermaid 12.0.0 parser")
+@pytest.mark.skipif(not HAVE_SEE, reason="needs Node (see renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1)")
 @pytest.mark.parametrize("ir", [_st_LIFECYCLE, _st_COMPOSITE], ids=["lifecycle", "composite"])
 def test_st_rule_documents_render(ir: dict, tmp_path) -> None:
     path = tmp_path / "d.mmd"
     path.write_text(render.render(ir))
-    result = subprocess.run([BASH, str(CHECK), str(path)], capture_output=True, text=True, timeout=300)
+    result = run_see_markdown(path)
     assert result.returncode == 0, result.stdout + result.stderr
 
 

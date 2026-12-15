@@ -1,43 +1,37 @@
-"""Provision the pinned Mermaid 12.0.0 parse install once for the whole test session.
+"""Provision the two pinned Mermaid dependency lines once for the whole test session.
 
-check.sh validates by parsing with the pinned mermaid@12.0.0 plus jsdom (and the optional
-zenuml plugin), all under Node — no browser. The first check.sh call would otherwise install
-that pin; doing it once here, before any test runs, keeps the parse-dependent tests fast and
-race-free and points every check.sh subprocess at the one shared node_modules via
-MERMAID_PARSE_NODE_MODULES. If MERMAID_PARSE_NODE_MODULES is already set (CI points it at its
-pinned install), this does nothing.
+`see` renders with Mermaid 13.0.0-beta.6 and parses with 12.4.1 (both Node packages). Installing
+them once here, before any test runs, keeps the parse-dependent tests fast and race-free: it runs
+`node scripts/lib/deps.mjs --ensure`, then exports MERMAID_SKILL_DEPS so every `see` subprocess
+reads the same <dir>/{beta,stable}/node_modules and skips its own install. If MERMAID_SKILL_DEPS
+is already set (CI points it at its `npm ci` install), this does nothing.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
-CHECK = SKILL_DIR / "scripts" / "check.sh"
-BASH = shutil.which("bash") or "/bin/bash"
+DEPS = SKILL_DIR / "scripts" / "lib" / "deps.mjs"
 
 
 def pytest_configure(config) -> None:
-    if os.environ.get("MERMAID_PARSE_NODE_MODULES"):
+    if os.environ.get("MERMAID_SKILL_DEPS"):
         return
-    if not (shutil.which("node") and shutil.which("npm")):
-        return  # Parse-dependent tests skip themselves via HAVE_CLI.
-    cache = Path(os.environ.get("MERMAID_PARSE_CACHE", Path.home() / ".cache" / "mermaid-parse-12.0.0"))
-    modules = cache / "node_modules"
-    os.environ["MERMAID_PARSE_CACHE"] = str(cache)
-    if (modules / "mermaid").is_dir() and (modules / "jsdom").is_dir():
-        os.environ["MERMAID_PARSE_NODE_MODULES"] = str(modules)
-        return
-    # Warm the cache with one check.sh run; it installs the pin, then every test reuses it.
+    node = shutil.which("node")
+    if not node:
+        return  # Parse-dependent tests skip themselves via HAVE_SEE.
     try:
-        subprocess.run(
-            [BASH, str(CHECK), "-c", "flowchart TD\n  A-->B"],
-            capture_output=True, text=True, timeout=600,
+        result = subprocess.run(
+            [node, str(DEPS), "--ensure"], capture_output=True, text=True, timeout=900
         )
+        paths = json.loads(result.stdout.strip().splitlines()[-1])
+        beta, stable = Path(paths["beta"]), Path(paths["stable"])
     except Exception:
         return
-    if (modules / "mermaid").is_dir() and (modules / "jsdom").is_dir():
-        os.environ["MERMAID_PARSE_NODE_MODULES"] = str(modules)
+    if result.returncode == 0 and beta.parent.parent == stable.parent.parent:
+        os.environ["MERMAID_SKILL_DEPS"] = str(beta.parent.parent)
