@@ -1,7 +1,7 @@
 # TreeView
 
 ## Keywords
-`treeView-beta` (case-sensitive; the detector is `/^\s*treeView-beta/`). Status: beta.
+`treeView-beta` (case-sensitive; the detector is `/^\s*treeView-beta/`). Status: beta on Mermaid 12.4.1, since v11.14.0.
 
 ## When to use
 A directory-like tree (files and folders, or any hierarchy) with connector lines, optional icons and inline notes.

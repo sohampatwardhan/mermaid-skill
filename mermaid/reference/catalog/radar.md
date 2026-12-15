@@ -1,7 +1,7 @@
 # Radar diagram
 
 ## Keywords
-`radar-beta`. Status: beta.
+`radar-beta`. Status: beta on Mermaid 12.4.1, since v11.6.0.
 
 ## When to use
 Compare a few entities across the same set of 3 to ~8 dimensions (skills, product scores).

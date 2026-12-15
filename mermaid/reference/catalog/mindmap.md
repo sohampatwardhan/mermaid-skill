@@ -1,7 +1,7 @@
 # Mindmap
 
 ## Keywords
-`mindmap`. Status: stable (the page calls the diagram experimental; only the icon integration is the unstable part).
+`mindmap`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A hierarchy of ideas around one central concept, defined as an indented outline.

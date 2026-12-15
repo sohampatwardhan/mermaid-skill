@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`eventmodeling` (no alias). Status: stable. The keyword has no `-beta` suffix and the
+`eventmodeling` (no alias). Status: stable on Mermaid 12.4.1, since v11.15.0. The keyword has no `-beta` suffix and the
 12.0.0 page has no beta warning, but the type is recent (v11.15.0+).
 
 ## When to use

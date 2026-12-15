@@ -1,7 +1,7 @@
 # Treemap diagram
 
 ## Keywords
-`treemap-beta` (alias `treemap`). Status: beta.
+`treemap-beta` (alias `treemap`). Status: beta on Mermaid 12.4.1.
 
 ## When to use
 Show a hierarchy where each leaf has a size, as nested rectangles with area proportional to value.

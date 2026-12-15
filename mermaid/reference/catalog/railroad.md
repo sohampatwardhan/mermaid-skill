@@ -3,7 +3,7 @@
 ## Keywords
 `railroad-ebnf-beta` (EBNF, W3C and ISO 14977 styles). Same diagram family, other notations:
 `railroad-abnf-beta` (ABNF, RFC 5234), `railroad-peg-beta` (PEG), `railroad-beta` (Mermaid's IR constructors).
-Keywords must be lowercase: detection is case-insensitive but the 12.0.0 parsers are not, so `RAILROAD-EBNF-BETA` fails. Status: beta.
+Keywords must be lowercase: detection is case-insensitive but the 12.0.0 parsers are not, so `RAILROAD-EBNF-BETA` fails. Status: beta on Mermaid 12.4.1, since v11.16.0.
 
 ## When to use
 Syntax (railroad) diagrams of a context-free grammar: one track per rule, with branches for choices and loops for repetition.

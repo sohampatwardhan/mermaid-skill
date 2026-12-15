@@ -1,7 +1,7 @@
 # Block diagram
 
 ## Keywords
-`block` (older alias `block-beta`). Status: stable.
+`block` (older alias `block-beta`). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 Layouts where you place every box yourself on a column grid: system layers, network tiers, hardware blocks. Nearest alternative: `flowchart` when automatic layout is fine, or `architecture-beta` for icon-based cloud topology.

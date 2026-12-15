@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`swimlane-beta`, optionally followed by a direction (default `TB`). Status: beta (v11.16.0+).
+`swimlane-beta`, optionally followed by a direction (default `TB`). Status: beta on Mermaid 12.4.1, since v11.16.0.
 
 ## When to use
 

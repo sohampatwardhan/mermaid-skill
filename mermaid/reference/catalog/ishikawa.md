@@ -1,7 +1,7 @@
 # Ishikawa
 
 ## Keywords
-`ishikawa-beta`. CLI 12.0.0 also accepts the bare `ishikawa` (the detector and lexer match `ishikawa(-beta)?`; the page documents only `ishikawa-beta`). Status: beta.
+`ishikawa-beta`. CLI 12.0.0 also accepts the bare `ishikawa` (the detector and lexer match `ishikawa(-beta)?`; the page documents only `ishikawa-beta`). Status: beta on Mermaid 12.4.1, since v11.12.3.
 
 ## When to use
 A fishbone (cause-and-effect) diagram: one effect at the head, cause categories as bones, sub-causes nested under them.

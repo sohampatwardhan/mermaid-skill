@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`wardley-beta`. Status: beta (v11.14.0+).
+`wardley-beta`. Status: beta on Mermaid 12.4.1, since v11.14.0.
 
 ## When to use
 

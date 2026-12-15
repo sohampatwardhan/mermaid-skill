@@ -2,7 +2,7 @@
 
 ## Keywords
 `gitGraph` (case-sensitive), optionally with an orientation: `gitGraph LR:`, `gitGraph TB:`, `gitGraph BT:`,
-or a bare colon `gitGraph:`. Status: stable.
+or a bare colon `gitGraph:`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A branching strategy: commits on branches, checkouts, merges and cherry-picks in the order they happen.

@@ -1,7 +1,7 @@
 # Pie chart
 
 ## Keywords
-`pie`. Status: stable.
+`pie`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 Show how a whole splits into a few positive parts (proportions of one total).

@@ -1,7 +1,7 @@
 # Quadrant chart
 
 ## Keywords
-`quadrantChart`. Status: stable.
+`quadrantChart`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 Place items on a two-criteria 2x2 grid (effort vs impact, reach vs engagement) to prioritise them.

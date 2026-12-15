@@ -1,7 +1,7 @@
 # Info
 
 ## Keywords
-`info`. No upstream syntax page. Status: stable (a built-in diagnostic diagram).
+`info`. No upstream syntax page. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A smoke test that prints the running Mermaid version (`v12.0.0` with CLI 12.0.0) as a single line of text.

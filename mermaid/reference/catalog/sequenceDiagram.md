@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`sequenceDiagram`. Status: stable.
+`sequenceDiagram`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 

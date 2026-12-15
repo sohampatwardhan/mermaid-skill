@@ -1,7 +1,7 @@
 # Requirement diagram
 
 ## Keywords
-`requirementDiagram` (no alias). Status: stable.
+`requirementDiagram` (no alias). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 SysML v1.6-style requirements, the elements that satisfy or verify them, and the typed links between them. Nearest alternative: `classDiagram` or `flowchart` for traceability graphs that do not need SysML fields.

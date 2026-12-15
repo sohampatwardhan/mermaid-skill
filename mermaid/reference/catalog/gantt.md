@@ -1,7 +1,7 @@
 # Gantt
 
 ## Keywords
-`gantt`. Status: stable.
+`gantt`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A project schedule: tasks as bars on a date axis, with dependencies, sections, milestones and excluded days.

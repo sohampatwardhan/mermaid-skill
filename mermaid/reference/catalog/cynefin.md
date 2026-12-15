@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`cynefin-beta`. Status: beta (v11.16.0+).
+`cynefin-beta`. Status: beta on Mermaid 12.4.1, since v11.16.0.
 
 ## When to use
 

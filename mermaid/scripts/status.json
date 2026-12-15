@@ -1,0 +1,260 @@
+{
+  "line": "stable",
+  "version": "12.4.1",
+  "types": {
+    "flowchart": {
+      "status": "stable",
+      "keywords": [
+        "flowchart",
+        "graph",
+        "flowchart-elk"
+      ],
+      "since": null
+    },
+    "sequenceDiagram": {
+      "status": "stable",
+      "keywords": [
+        "sequenceDiagram"
+      ],
+      "since": null
+    },
+    "classDiagram": {
+      "status": "stable",
+      "keywords": [
+        "classDiagram"
+      ],
+      "since": null
+    },
+    "stateDiagram": {
+      "status": "stable",
+      "keywords": [
+        "stateDiagram-v2",
+        "stateDiagram"
+      ],
+      "since": null
+    },
+    "entityRelationshipDiagram": {
+      "status": "stable",
+      "keywords": [
+        "erDiagram"
+      ],
+      "since": null
+    },
+    "gantt": {
+      "status": "stable",
+      "keywords": [
+        "gantt"
+      ],
+      "since": null
+    },
+    "timeline": {
+      "status": "stable",
+      "keywords": [
+        "timeline"
+      ],
+      "since": null
+    },
+    "userJourney": {
+      "status": "stable",
+      "keywords": [
+        "journey"
+      ],
+      "since": null
+    },
+    "gitgraph": {
+      "status": "stable",
+      "keywords": [
+        "gitGraph"
+      ],
+      "since": null
+    },
+    "kanban": {
+      "status": "stable",
+      "keywords": [
+        "kanban"
+      ],
+      "since": null
+    },
+    "mindmap": {
+      "status": "stable",
+      "keywords": [
+        "mindmap"
+      ],
+      "since": null
+    },
+    "pie": {
+      "status": "stable",
+      "keywords": [
+        "pie"
+      ],
+      "since": null
+    },
+    "quadrantChart": {
+      "status": "stable",
+      "keywords": [
+        "quadrantChart"
+      ],
+      "since": null
+    },
+    "xyChart": {
+      "status": "stable",
+      "keywords": [
+        "xychart",
+        "xychart-beta"
+      ],
+      "since": null
+    },
+    "sankey": {
+      "status": "stable",
+      "keywords": [
+        "sankey",
+        "sankey-beta"
+      ],
+      "since": "10.3.0"
+    },
+    "radar": {
+      "status": "beta",
+      "keywords": [
+        "radar-beta"
+      ],
+      "since": "11.6.0"
+    },
+    "treemap": {
+      "status": "beta",
+      "keywords": [
+        "treemap-beta",
+        "treemap"
+      ],
+      "since": null
+    },
+    "venn": {
+      "status": "beta",
+      "keywords": [
+        "venn-beta"
+      ],
+      "since": "11.12.3"
+    },
+    "c4": {
+      "status": "stable",
+      "keywords": [
+        "C4Context",
+        "C4Container",
+        "C4Component",
+        "C4Dynamic",
+        "C4Deployment"
+      ],
+      "since": null
+    },
+    "architecture": {
+      "status": "beta",
+      "keywords": [
+        "architecture-beta"
+      ],
+      "since": "11.1.0"
+    },
+    "block": {
+      "status": "stable",
+      "keywords": [
+        "block",
+        "block-beta"
+      ],
+      "since": null
+    },
+    "packet": {
+      "status": "stable",
+      "keywords": [
+        "packet",
+        "packet-beta"
+      ],
+      "since": "11.0.0"
+    },
+    "requirementDiagram": {
+      "status": "stable",
+      "keywords": [
+        "requirementDiagram"
+      ],
+      "since": null
+    },
+    "agentflow": {
+      "status": "stable",
+      "keywords": [
+        "agentflow-beta"
+      ],
+      "since": "12.0.0"
+    },
+    "usecase": {
+      "status": "beta",
+      "keywords": [
+        "usecase-beta"
+      ],
+      "since": null
+    },
+    "swimlanes": {
+      "status": "beta",
+      "keywords": [
+        "swimlane-beta"
+      ],
+      "since": "11.16.0"
+    },
+    "wardley": {
+      "status": "beta",
+      "keywords": [
+        "wardley-beta"
+      ],
+      "since": "11.14.0"
+    },
+    "cynefin": {
+      "status": "beta",
+      "keywords": [
+        "cynefin-beta"
+      ],
+      "since": "11.16.0"
+    },
+    "eventmodeling": {
+      "status": "stable",
+      "keywords": [
+        "eventmodeling"
+      ],
+      "since": "11.15.0"
+    },
+    "ishikawa": {
+      "status": "beta",
+      "keywords": [
+        "ishikawa-beta",
+        "ishikawa"
+      ],
+      "since": "11.12.3"
+    },
+    "treeView": {
+      "status": "beta",
+      "keywords": [
+        "treeView-beta"
+      ],
+      "since": "11.14.0"
+    },
+    "railroad": {
+      "status": "beta",
+      "keywords": [
+        "railroad-ebnf-beta",
+        "railroad-abnf-beta",
+        "railroad-peg-beta",
+        "railroad-beta"
+      ],
+      "since": "11.16.0"
+    },
+    "zenuml": {
+      "status": "stable",
+      "keywords": [
+        "zenuml"
+      ],
+      "since": null
+    },
+    "info": {
+      "status": "stable",
+      "keywords": [
+        "info"
+      ],
+      "since": null
+    }
+  }
+}

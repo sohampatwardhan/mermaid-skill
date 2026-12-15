@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`stateDiagram-v2` (alias `stateDiagram`, the older renderer keyword). Status: stable.
+`stateDiagram-v2` (alias `stateDiagram`, the older renderer keyword). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 

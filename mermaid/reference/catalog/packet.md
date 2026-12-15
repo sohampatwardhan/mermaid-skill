@@ -1,7 +1,7 @@
 # Packet diagram
 
 ## Keywords
-`packet` (older alias `packet-beta`). Status: stable (v11.0.0+).
+`packet` (older alias `packet-beta`). Status: stable on Mermaid 12.4.1, since v11.0.0.
 
 ## When to use
 Bit-level layout of a network packet, frame, register or binary header. Nearest alternative: `block` when the fields are not bit-addressed.

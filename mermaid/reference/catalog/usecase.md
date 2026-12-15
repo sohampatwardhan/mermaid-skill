@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`usecase-beta`. Status: beta (Mermaid 12.0.0+).
+`usecase-beta`. Status: beta on Mermaid 12.4.1.
 
 ## When to use
 

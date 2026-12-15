@@ -1,7 +1,7 @@
 # Architecture diagram
 
 ## Keywords
-`architecture-beta` (no alias). Status: beta.
+`architecture-beta` (no alias). Status: beta on Mermaid 12.4.1, since v11.1.0.
 
 ## When to use
 Cloud or CI/CD topology: services and resources with icons, grouped into boundaries, connected by side-anchored edges. Nearest alternative: `C4Context` / `C4Container` for C4-level modelling, or `flowchart` for free-form boxes and arrows.

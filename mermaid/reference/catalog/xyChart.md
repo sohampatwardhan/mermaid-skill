@@ -1,7 +1,7 @@
 # XY chart
 
 ## Keywords
-`xychart` (alias `xychart-beta`). Status: stable.
+`xychart` (alias `xychart-beta`). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 Bar and line charts over categorical or numeric x values, including combined bar plus line.
