@@ -123,13 +123,23 @@ test("labels draw without the SVG's fonts", async () => {
   assert.ok(dark > 50, `only ${dark} dark pixels`);
 });
 
-test("extractFences finds backtick, tilde and empty fences with file lines", () => {
+test("extractFences finds only mermaid fences (backtick, tilde, empty) with file lines", () => {
   const f = extractFences(fx("edge.md"));
   assert.equal(f.length, 3);
-  assert.deepEqual(f.map((x) => x.startLine), [4, 11, 16]);
+  assert.deepEqual(f.map((x) => x.startLine), [4, 13, 22]);
   assert.equal(f[0].source, "flowchart TD\n  A-->B");
   assert.equal(f[1].source, 'pie\n  "a" : 1');
   assert.equal(f[2].source, "");
+});
+
+test("extractFences does not leak across nested or non-mermaid fences", () => {
+  const md = "~~~mermaid\nflowchart TD\n```bash\nA-->B\n~~~\n\n```bash\n~~~mermaid\npie\n```\n\n```mermaid title\npie\n```\n";
+  const f = extractFences(md);
+  assert.equal(f.length, 2);
+  assert.equal(f[0].source, "flowchart TD\n```bash\nA-->B");
+  assert.equal(f[0].startLine, 2);
+  assert.equal(f[1].source, "pie");
+  assert.equal(f[1].startLine, 13);
 });
 
 test("extractFences treats CRLF like LF", () => {

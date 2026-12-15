@@ -124,7 +124,8 @@ export async function toPng(literalSvg, { width = 900 } = {}) {
   return resvg.render().asPng();
 }
 
-// Fenced code blocks (``` or ~~~) of a Markdown file. startLine is the 1-based file line of the
+// Mermaid fences (``` or ~~~ with "mermaid" as the first word of the info string) of a Markdown
+// file. Other fences are consumed up to their closing fence but not returned. startLine is the 1-based file line of the
 // first source line (the line after the opening fence).
 export function extractFences(markdown) {
   const lines = markdown.split(/\r?\n/);
@@ -140,7 +141,7 @@ export function extractFences(markdown) {
       if (close && close[1][0] === fenceChar && close[1].length >= fenceLen) break;
       body.push(lines[j]);
     }
-    fences.push({ source: body.join("\n"), startLine: i + 2 });
+    if (open[2].trim().split(/\s+/)[0] === "mermaid") fences.push({ source: body.join("\n"), startLine: i + 2 });
     i = j;
   }
   return fences;

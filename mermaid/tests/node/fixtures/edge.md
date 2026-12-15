@@ -5,7 +5,9 @@ flowchart TD
   A-->B
 ```
 
-text
+```bash
+echo hi
+```
 
 ~~~mermaid
 pie
@@ -13,6 +15,10 @@ pie
 ~~~
 
 ```
+bare text
+```
+
+```mermaid
 ```
 
 end
