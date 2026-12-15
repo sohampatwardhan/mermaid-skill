@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { failParts, shiftLineRefs } from "../../scripts/lib/see-format.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const see = join(here, "..", "..", "scripts", "see.mjs");
 const fx = (name) => join(here, "fixtures", name);
@@ -141,4 +142,62 @@ test("stdout never contains <svg", () => {
 test("usage errors exit 2", () => {
   const r = spawnSync(process.execPath, [see], { encoding: "utf8" });
   assert.equal(r.status, 2);
+});
+
+test("markdown output uses one line base everywhere", () => {
+  const md = join(out, "bases.md");
+  writeFileSync(md, "intro\n\n```mermaid\nflowchart TD\n  A-->B\n```\n\n```mermaid\nflowchart TD\n  A-- x\n```\n");
+  const r = run([md]);
+  assert.equal(r.code, 1);
+  const line = r.lines.find((l) => l.includes("FAIL"));
+  // second fence starts at file line 9; its source line 2 is file line 10
+  const nums = [
+    ...[...line.matchAll(/:(\d+): FAIL/g)].map((m) => Number(m[1])),
+    ...[...line.matchAll(/v13 (\d+):\d+/g)].map((m) => Number(m[1])),
+    ...[...line.matchAll(/v12 line (\d+)/g)].map((m) => Number(m[1])),
+    ...[...line.matchAll(/\bat line (\d+)/g)].map((m) => Number(m[1])),
+  ];
+  assert.ok(nums.length >= 4, line);
+  assert.deepEqual([...new Set(nums)], [10], line);
+  // v12 describes the next line in its own message; still a file line
+  assert.match(line, /Parse error on line 11:/);
+});
+
+test("crlf markdown reports the same lines as its LF twin", () => {
+  const lf = join(out, "lf.md");
+  writeFileSync(lf, readFileSync(fx("crlf.md"), "utf8").replace(/\r\n/g, "\n"));
+  const nums = (r) => r.lines.map((l) => /:(\d+): (OK|FAIL)/.exec(l)?.slice(1).join(" "));
+  const a = nums(run([fx("crlf.md")]));
+  assert.ok(a.length > 0 && a.every(Boolean));
+  assert.deepEqual(a, nums(run([lf])));
+});
+
+test("tilde fences are picked up with the right line", () => {
+  const r = run(["-"], "x\n~~~mermaid\nflowchart TD\n  A-->B\n~~~\n");
+  assert.equal(r.code, 0);
+  assert.match(r.lines[0], /^-:3: OK flowchart/);
+});
+
+test("missing dependencies give exit 3 and one stderr line", () => {
+  const cache = mkdtempSync(join(tmpdir(), "see-nocache-"));
+  const empty = mkdtempSync(join(tmpdir(), "see-nopath-"));
+  const env = { ...process.env, XDG_CACHE_HOME: cache, PATH: empty };
+  delete env.MERMAID_SKILL_DEPS;
+  const r = spawnSync(process.execPath, [see, "-", "--out", out], { encoding: "utf8", input: "flowchart TD\n  A-->B\n", env });
+  assert.equal(r.status, 3);
+  assert.equal(r.stdout, "");
+  assert.equal(r.stderr.trim().split("\n").length, 1);
+});
+
+test("failParts: line without column, unknown position, and line-ref shifting", () => {
+  const base = { ok: false, type: "x" };
+  const noCol = failParts({ r: { ...base, error: { line: 2, column: null, message: "bad at line 2", excerpt: "  foo bar" } }, offset: 10 });
+  assert.equal(noCol.v13Part, "v13 12 bad at line 12");
+  assert.deepEqual(noCol.detail, ["    foo bar", "  ^"]);
+  const unknown = failParts({ r: { ...base, error: { line: 1, column: null, message: "boom", excerpt: null } }, offset: 10 });
+  assert.equal(unknown.v13Part, "v13 boom");
+  assert.deepEqual(unknown.detail, []);
+  assert.equal(unknown.at, null);
+  assert.equal(shiftLineRefs("Line 3, column 5 and on line 4: 7 items", 10), "Line 13, column 5 and on line 14: 7 items");
+  assert.equal(shiftLineRefs("line 3", 0), "line 3");
 });

@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { DepsError, cacheBase } from "./lib/deps.mjs";
 import { compatCheck, extractFences, hasTextView, init, renderDiagram, toPng } from "./lib/render.mjs";
+import { failParts } from "./lib/see-format.mjs";
 import { catalogTypeId, typeStatus } from "./lib/status.mjs";
 
 const USAGE = "usage: see.mjs <file.mmd|file.md|-> [--ascii] [--no-compat] [--out DIR]";
@@ -54,14 +55,6 @@ if (diagrams.length === 0) {
   process.exit(2);
 }
 
-// Pads `^` under the error column, spanning to the end of the token; one `^` when unknown.
-function caret(excerpt, column) {
-  if (!column) return "  ^";
-  const rest = excerpt.slice(column - 1);
-  const token = /^[^\s,;:)\]}]+/.exec(rest)?.[0].length || 1;
-  return `  ${" ".repeat(column - 1)}${"^".repeat(token)}`;
-}
-
 try {
   await init();
   const items = [];
@@ -95,11 +88,10 @@ try {
   let failed = false;
   items.forEach((item, n) => {
     const { r, startLine, type } = item;
-    const lineNo = (line) => (prefixed ? startLine + line - 1 : line);
     const v12 = compat?.[n];
     const ok = r.ok && !item.pngError && (v12 === null || v12 === undefined || v12.ok);
-    const v12Part = !v12 ? null : v12.ok ? "v12 ok" : v12.line === null ? `v12 ${v12.message}` : `v12 line ${lineNo(v12.line)}: ${v12.message}`;
-    const detail = [];
+    const parts13 = failParts({ r, v12, offset: prefixed ? startLine - 1 : 0, pngError: item.pngError });
+    const { v12Part } = parts13;
     let at = startLine;
     if (ok) {
       const parts = ["OK " + type, `${r.ms} ms`, item.png];
@@ -113,19 +105,8 @@ try {
       return;
     }
     failed = true;
-    let v13Part;
-    if (r.ok) {
-      v13Part = item.pngError ? `png ${item.pngError}` : "v13 ok";
-      if (v12 && !v12.ok && v12.line !== null) at = lineNo(v12.line);
-    } else {
-      const { line, column, message, excerpt } = r.error;
-      if (excerpt === null) v13Part = `v13 ${message}`;
-      else {
-        at = lineNo(line);
-        v13Part = `v13 ${column ? `${at}:${column}` : at} ${message}`;
-        detail.push(`  ${excerpt}`, caret(excerpt, column));
-      }
-    }
+    const { at: failAt, v13Part, detail } = parts13;
+    at = failAt ?? at;
     out((prefixed ? `${input}:${at}: ` : "") + ["FAIL " + type, v13Part, v12Part].filter(Boolean).join(" · "));
     for (const l of detail) out(l);
   });
