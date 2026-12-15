@@ -13,8 +13,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const dryRun = process.argv.includes("--dry-run");
+const args = process.argv.slice(2);
+const dryRun = args.includes("--dry-run");
+const ri = args.indexOf("--root");
+// --root names the skill root (holds scripts/); default: this skill.
+const here = join(ri >= 0 ? args[ri + 1] : join(dirname(fileURLToPath(import.meta.url)), ".."), "scripts");
+const statusScript = join(dirname(fileURLToPath(import.meta.url)), "status.mjs");
 const channelsPath = join(here, "channels.json");
 const channels = JSON.parse(readFileSync(channelsPath, "utf8"));
 
@@ -38,6 +42,21 @@ for (const [name, ch] of Object.entries(channels)) {
 }
 if (dryRun) process.exit(0);
 
+// Snapshot everything npm or this script may touch, so a failure leaves the tree as it was.
+const files = [channelsPath];
+for (const ch of Object.values(channels)) {
+  files.push(join(here, ch.deps, "package.json"), join(here, ch.deps, "package-lock.json"));
+}
+const snapshot = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
+const restore = () => {
+  for (const [f, text] of snapshot) writeFileSync(f, text);
+};
+const fail = (msg) => {
+  restore();
+  console.error(`pins: ${msg}; restored the previous pins`);
+  process.exit(1);
+};
+
 for (const [name, ch] of Object.entries(channels)) {
   ch.version = proposed[name];
   const pkgPath = join(here, ch.deps, "package.json");
@@ -47,9 +66,13 @@ for (const [name, ch] of Object.entries(channels)) {
 }
 writeFileSync(channelsPath, JSON.stringify(channels, null, 2) + "\n");
 
-const run = (cmd, args, cwd) => {
-  const r = spawnSync(cmd, args, { cwd, stdio: "inherit" });
-  if (r.status !== 0) process.exit(r.status ?? 1);
+// Child output goes to stderr: stdout carries only the pins report.
+const run = (what, cmd, cmdArgs, cwd) => {
+  const r = spawnSync(cmd, cmdArgs, { cwd, stdio: ["ignore", 2, 2] });
+  if (r.error) fail(`cannot run ${what}: ${r.error.message}`);
+  if (r.status !== 0) fail(`${what} failed (exit ${r.status})`);
 };
-for (const ch of Object.values(channels)) run("npm", ["install", "--package-lock-only"], join(here, ch.deps));
-run(process.execPath, [join(here, "status.mjs")], here);
+for (const ch of Object.values(channels)) {
+  run(`npm install --package-lock-only in ${ch.deps}`, "npm", ["install", "--package-lock-only"], join(here, ch.deps));
+}
+run("status.mjs", process.execPath, [statusScript, "--root", join(here, "..")], here);

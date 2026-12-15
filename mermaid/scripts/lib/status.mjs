@@ -100,7 +100,8 @@ export async function computeStatus(root = defaultRoot) {
   const plans = rows.map(({ typeId, keywords }) => {
     const catalogText = readFileSync(join(root, "reference", "catalog", `${typeId}.md`), "utf8");
     const base = probeBody(catalogText, keywords);
-    const variants = [...new Set(keywords.flatMap(variantsOf))];
+    // Coverage keywords first, then their -beta / unsuffixed twins.
+    const variants = [...new Set([...keywords, ...keywords.flatMap(variantsOf)])];
     const idx = variants.map((v) => {
       probes.push(makeProbe(base, v));
       return probes.length - 1;
@@ -110,13 +111,13 @@ export async function computeStatus(root = defaultRoot) {
   const results = await compatCheck(probes);
 
   const types = {};
-  for (const { typeId, keywords, variants, idx } of plans) {
+  for (const { typeId, variants, idx } of plans) {
     const parsed = variants.filter((_, n) => results[idx[n]].ok);
     if (parsed.length === 0) throw new Error(`${typeId}: no keyword variant parses on ${channels.stable.version}`);
     const onlyBeta = parsed.every((v) => v.endsWith("-beta"));
     const lines = pageHead(root, typeId);
     const flagged = lines ? BETA_PAGE.test(lines.slice(0, 40).join("\n")) : false;
-    types[typeId] = { status: onlyBeta || flagged ? "beta" : "stable", keywords, since: sinceOf(lines) };
+    types[typeId] = { status: onlyBeta || flagged ? "beta" : "stable", keywords: parsed, since: sinceOf(lines) };
   }
   return { line: "stable", version: channels.stable.version, types };
 }

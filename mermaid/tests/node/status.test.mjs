@@ -87,3 +87,34 @@ test("pins --dry-run with MERMAID_SKILL_DIST_TAGS prints both proposed pins and 
   );
   assert.deepEqual(after, before);
 });
+
+test("agentflow keywords list the variants that parse, including the bare twin", () => {
+  const k = typeStatus("agentflow").keywords;
+  assert.ok(k.includes("agentflow-beta") && k.includes("agentflow"));
+  assert.deepEqual(typeStatus("radar").keywords, ["radar-beta"]);
+});
+
+test("pins restores every file and exits 1 when npm fails", () => {
+  const dir = tempRoot();
+  const bin = mkdtempSync(join(tmpdir(), "mermaid-fake-npm-"));
+  try {
+    writeFileSync(join(bin, "npm"), "#!/bin/sh\necho npm-noise\nexit 7\n", { mode: 0o755 });
+    const files = ["scripts/channels.json", "scripts/deps/stable/package.json", "scripts/deps/stable/package-lock.json", "scripts/deps/beta/package.json"];
+    const before = files.map((f) => readFileSync(join(dir, f), "utf8"));
+    const r = spawnSync(process.execPath, [join(skill, "scripts", "pins.mjs"), "--root", dir], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        MERMAID_SKILL_DIST_TAGS: JSON.stringify({ latest: "12.5.0", "v13-beta": "13.0.0-beta.7" }),
+      },
+    });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^pins: .*npm install.*failed.*restored/m);
+    assert.doesNotMatch(r.stdout, /npm-noise/);
+    assert.deepEqual(files.map((f) => readFileSync(join(dir, f), "utf8")), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(bin, { recursive: true, force: true });
+  }
+});

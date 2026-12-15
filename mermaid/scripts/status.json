@@ -36,7 +36,8 @@
     "entityRelationshipDiagram": {
       "status": "stable",
       "keywords": [
-        "erDiagram"
+        "erDiagram",
+        "erDiagram-beta"
       ],
       "since": null
     },
@@ -50,7 +51,8 @@
     "timeline": {
       "status": "stable",
       "keywords": [
-        "timeline"
+        "timeline",
+        "timeline-beta"
       ],
       "since": null
     },
@@ -71,14 +73,16 @@
     "kanban": {
       "status": "stable",
       "keywords": [
-        "kanban"
+        "kanban",
+        "kanban-beta"
       ],
       "since": null
     },
     "mindmap": {
       "status": "stable",
       "keywords": [
-        "mindmap"
+        "mindmap",
+        "mindmap-beta"
       ],
       "since": null
     },
@@ -178,7 +182,8 @@
     "agentflow": {
       "status": "stable",
       "keywords": [
-        "agentflow-beta"
+        "agentflow-beta",
+        "agentflow"
       ],
       "since": "12.0.0"
     },
@@ -235,17 +240,15 @@
     "railroad": {
       "status": "beta",
       "keywords": [
-        "railroad-ebnf-beta",
-        "railroad-abnf-beta",
-        "railroad-peg-beta",
-        "railroad-beta"
+        "railroad-ebnf-beta"
       ],
       "since": "11.16.0"
     },
     "zenuml": {
       "status": "stable",
       "keywords": [
-        "zenuml"
+        "zenuml",
+        "zenuml-beta"
       ],
       "since": null
     },

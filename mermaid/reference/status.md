@@ -9,13 +9,13 @@ parses on the stable line or its syntax page calls it experimental or beta.
 | `sequenceDiagram` | stable | `sequenceDiagram` | — |
 | `classDiagram` | stable | `classDiagram` | — |
 | `stateDiagram` | stable | `stateDiagram-v2`, `stateDiagram` | — |
-| `entityRelationshipDiagram` | stable | `erDiagram` | — |
+| `entityRelationshipDiagram` | stable | `erDiagram`, `erDiagram-beta` | — |
 | `gantt` | stable | `gantt` | — |
-| `timeline` | stable | `timeline` | — |
+| `timeline` | stable | `timeline`, `timeline-beta` | — |
 | `userJourney` | stable | `journey` | — |
 | `gitgraph` | stable | `gitGraph` | — |
-| `kanban` | stable | `kanban` | — |
-| `mindmap` | stable | `mindmap` | — |
+| `kanban` | stable | `kanban`, `kanban-beta` | — |
+| `mindmap` | stable | `mindmap`, `mindmap-beta` | — |
 | `pie` | stable | `pie` | — |
 | `quadrantChart` | stable | `quadrantChart` | — |
 | `xyChart` | stable | `xychart`, `xychart-beta` | — |
@@ -28,7 +28,7 @@ parses on the stable line or its syntax page calls it experimental or beta.
 | `block` | stable | `block`, `block-beta` | — |
 | `packet` | stable | `packet`, `packet-beta` | 11.0.0 |
 | `requirementDiagram` | stable | `requirementDiagram` | — |
-| `agentflow` | stable | `agentflow-beta` | 12.0.0 |
+| `agentflow` | stable | `agentflow-beta`, `agentflow` | 12.0.0 |
 | `usecase` | beta | `usecase-beta` | — |
 | `swimlanes` | beta | `swimlane-beta` | 11.16.0 |
 | `wardley` | beta | `wardley-beta` | 11.14.0 |
@@ -36,6 +36,6 @@ parses on the stable line or its syntax page calls it experimental or beta.
 | `eventmodeling` | stable | `eventmodeling` | 11.15.0 |
 | `ishikawa` | beta | `ishikawa-beta`, `ishikawa` | 11.12.3 |
 | `treeView` | beta | `treeView-beta` | 11.14.0 |
-| `railroad` | beta | `railroad-ebnf-beta`, `railroad-abnf-beta`, `railroad-peg-beta`, `railroad-beta` | 11.16.0 |
-| `zenuml` | stable | `zenuml` | — |
+| `railroad` | beta | `railroad-ebnf-beta` | 11.16.0 |
+| `zenuml` | stable | `zenuml`, `zenuml-beta` | — |
 | `info` | stable | `info` | — |
