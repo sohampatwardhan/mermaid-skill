@@ -2,8 +2,7 @@
 
 ## Keywords
 
-`eventmodeling` (no alias). Status: stable on Mermaid 12.4.1, since v11.15.0. The keyword has no `-beta` suffix and the
-12.0.0 page has no beta warning, but the type is recent (v11.15.0+).
+`eventmodeling` (no alias). Status: stable on Mermaid 12.4.1, since v11.15.0.
 
 ## When to use
 
@@ -77,7 +76,7 @@ render.
 
 ## Traps
 
-Parse errors make the CLI exit 0 with an error SVG, so `check.sh` reports
+Parse errors make the CLI exit 0 with an error SVG, so `see` reports
 `FAIL line unknown`. Bisect by deleting lines.
 
 Entity identifiers are bare words: letters, digits, and `_` (`Cart_UI2` works), plus `.`

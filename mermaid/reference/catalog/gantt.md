@@ -138,7 +138,7 @@ gantt
     A :t1, done, 2024-01-01, 3d
 ```
 
-Silent failures that `check.sh` does not catch (the diagram still renders):
+Silent failures that `see` does not catch (the diagram still renders):
 
 - A length without a unit (`3`) or with junk (`3dX`) is an invalid token; the page says the task gets zero length.
 - `excludes weekdays` is not supported and is ignored.

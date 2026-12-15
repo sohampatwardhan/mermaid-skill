@@ -92,7 +92,7 @@ it says Wardley maps follow Mermaid's theme system. `look: handDrawn` is not sup
 ## Traps
 
 Wardley parse errors do not fail the CLI: it exits 0 and writes an error SVG, so
-`check.sh` reports `FAIL line unknown`. Bisect by deleting lines.
+`see` reports `FAIL line unknown`. Bisect by deleting lines.
 
 The documented trend indicator does not render with CLI 12.0.0 in any form tried
 (`(x, y)`, `(x,y)`, `[x, y]`):

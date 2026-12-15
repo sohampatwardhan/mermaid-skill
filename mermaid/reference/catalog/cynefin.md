@@ -65,7 +65,7 @@ themeVariables, nested under `themeVariables.cynefin`: `complexBg`, `complicated
 
 ## Traps
 
-Parse errors make the CLI exit 0 with an error SVG, so `check.sh` reports
+Parse errors make the CLI exit 0 with an error SVG, so `see` reports
 `FAIL line unknown`. Bisect by deleting lines.
 
 Items must be quoted (double or single quotes). A bare item fails:

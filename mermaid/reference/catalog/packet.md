@@ -67,7 +67,7 @@ themeVariables: the 12.0.0 styles read `themeVariables.packet.*` (`byteFontSize`
 ## Traps
 - Fields must be contiguous from bit 0. A gap (`0-15` then `20-31`), an overlap, or a first field not at 0 fails: "Packet block 20 - 31 is not contiguous. It should start from 16."
 - `+0: "x"` fails ("Cannot have a zero bit field"); `15-0: "x"` fails ("End must be greater than start").
-- Labels must be quoted; `0-15: A` produces an error SVG while the CLI exits 0 (`check.sh` catches it). Single quotes are accepted.
+- Labels must be quoted; `0-15: A` produces an error SVG while the CLI exits 0 (`see` catches it). Single quotes are accepted.
 - Ranges are inclusive: `0-15` is 16 bits; `+16` after it starts at 16.
 - `themeVariables.packet` has no effect in 12.0.0 (see above).
 

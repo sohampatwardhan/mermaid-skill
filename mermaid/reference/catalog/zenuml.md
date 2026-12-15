@@ -88,7 +88,7 @@ The page documents no themeVariables.
 message, and the SVG gets no `<title>` or `<desc>`.
 
 ## Traps
-The ZenUML parser is lenient: `check.sh` passes almost any text after `zenuml`. A garbage line like
+The ZenUML parser is lenient: `see` passes almost any text after `zenuml`. A garbage line like
 `A->B: x {{{{ ))) if(` renders as a message. Inspect the rendered SVG, not only the exit code.
 
 An async message label runs to the end of the line, so a closing `}` on the same line becomes part of the label:

@@ -1,19 +1,19 @@
 # Mermaid type coverage
 
-One row per diagram type in Mermaid 12.4.1: the cached syntax pages in [syntax/](syntax/)
-(except `README.md` and `examples.md`) plus `info`, which has no syntax page. The type id is
-the page's file stem and the catalog file's stem. `tests/test_coverage.py` parses this table.
+One row per diagram type in Mermaid 12.4.1: the diagram directories shipped in 12.4.1, listed in
+[diagram-types.md](diagram-types.md), plus `zenuml` (an external plugin). The type id is the
+catalog file's stem. `tests/test_coverage.py` parses this table.
 
 - **Keywords** are the IR `target` values `render.py` accepts for the type (its `BUILDERS`
   and `HAND_AUTHOR_ONLY` keys). Other aliases are listed in the catalog file.
 - **Builder** is `builder` (a kept, fully tested IR builder) or `hand-author-only`. A kept
-  builder meets the reliability bar: every accepted IR parses with the pinned Mermaid 12.0.0,
+  builder meets the reliability bar: every accepted IR renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1,
   and unrepresentable input is rejected with a JSON Pointer. A `builder` row always has Gaps
   `—`. `candidate` is transitional: the builder exists but has not been through the bar yet.
 - **Tests** names the test that covers the type.
 
-CI pins `mermaid@12.0.0` (with `jsdom` and the zenuml plugin) on Node 22 and validates by
-parsing with `mermaid.parse()` — no browser or render.
+CI validates every example and builder fixture with `scripts/see.mjs` on Node 22: a diagram
+passes only if it renders on the pinned Mermaid 13.0.0-beta.6 and parses on the pinned 12.4.1.
 
 | Type | Keywords | Catalog | Builder | Tests | Gaps |
 |---|---|---|---|---|---|

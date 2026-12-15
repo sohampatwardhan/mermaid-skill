@@ -1,6 +1,6 @@
 """Type-specific semantic rules for group 4 builders: c4, architecture, block, packet, requirementDiagram.
 
-The generic reliability bar (fixtures, parity, corpus, strictness, pinned check) lives in
+The generic reliability bar (fixtures, parity, corpus, strictness, `see` validation) lives in
 test_builders.py. These tests pin the rules that come from Mermaid 12.0.0 behaviour: inputs that
 would parse but draw something else, or crash the layout, must fail with a JSON path.
 """

@@ -91,7 +91,7 @@ themeVariables (up to 8 branches, then cyclic): `git0`..`git7` (branch colors), 
 The keyword is `gitGraph`. Lowercase `gitgraph` is `UnknownDiagramError` even though the page prose says "gitgraph".
 
 Ids and tags must be quoted, and `type` values are uppercase. These emit an error SVG
-(the CLI exits 0; `check.sh` rejects it):
+(the CLI exits 0; `see` rejects it):
 
 ```text
 gitGraph

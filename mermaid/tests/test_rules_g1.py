@@ -1,6 +1,6 @@
 """Type-specific semantic rules for the group 1 builders (core graph types).
 
-The generic reliability bar (fixtures, parity, corpus, strictness, pinned check) lives in
+The generic reliability bar (fixtures, parity, corpus, strictness, `see` validation) lives in
 test_builders.py. Each section below pins rules that come from Mermaid 12.0.0 lexer facts or
 from the IR's own semantics (references, nesting, uniqueness) for one type. Helpers carry the
 type prefix (_fc_, _seq_, _cls_, _st_, _er_) and tests the matching test_<prefix>_ prefix.

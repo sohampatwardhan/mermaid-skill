@@ -1,7 +1,7 @@
 """Text corpus substituted into every free-text field of every kept builder.
 
 Every kept builder must accept each PLAIN string in every text field (Requirement 4.8).
-Each HOSTILE string must either render cleanly through the pinned check or be rejected
+Each HOSTILE string must either render cleanly through `see` (v13 render, v12.4.1 parse) or be rejected
 with an IRError at the substituted JSON path (Requirements 4.1, 4.3, 4.4).
 """
 

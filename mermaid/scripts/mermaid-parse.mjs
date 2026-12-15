@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Parse-only Mermaid validator. Loads the pinned Mermaid 12.0.0 once and calls
+// Parse-only Mermaid validator. Loads the stable-line Mermaid (12.4.1, see channels.json) once and calls
 // mermaid.parse() on every diagram of a batch in this one process — no browser, no
 // render. A diagram is valid when mermaid.parse() resolves; a parse error rejects it
 // with the parser's own line number and message.
 //
 // Protocol (keeps the whole batch in one Node start, so the cost is one import). The output is
-// line-based so check.sh can read it with plain shell — no second Node process:
+// line-based so a caller can read it with plain string splitting — no second Node process:
 //   stdin : JSON { "diagrams": [ { "id": <int>, "source": "<mermaid text>" }, ... ] }
 //   stdout: one line per diagram, in input order:
 //             OK <id>
@@ -22,7 +22,7 @@
 // is imported, and every window-owned global jsdom provides is mirrored onto globalThis so the
 // parsers find them. `@mermaid-js/mermaid-zenuml` is registered when present so the one
 // external diagram the catalog documents also parses. mermaid, jsdom, and the zenuml plugin
-// are resolved from MERMAID_PARSE_NODE_MODULES when set (check.sh points this at the pinned
+// are resolved from MERMAID_PARSE_NODE_MODULES when set (lib/render.mjs points this at the stable
 // install), else from this script's own resolution paths.
 
 import { existsSync, readFileSync } from "node:fs";

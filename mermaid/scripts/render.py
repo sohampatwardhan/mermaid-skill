@@ -2,7 +2,7 @@
 """Deterministically render a diagram IR (JSON) to Mermaid source.
 
 Same JSON in, same Mermaid text out. This module does not render. Pipe the output
-through `scripts/check.sh` before inserting it into Markdown. `--backend` accepts
+through `scripts/see.mjs` before inserting it into Markdown. `--backend` accepts
 only `mermaid`. Standard library only; runs offline.
 
 Targets are the keys of BUILDERS (one Builder per catalog type; see
