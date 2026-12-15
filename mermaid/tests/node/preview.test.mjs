@@ -399,3 +399,32 @@ test("page themes the SVG variables for dark mode and resyncs on open", async ()
     await stop(s);
   }
 });
+
+test("dark block recolours the per-slot pastel palette that light text would sit on", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  writeFileSync(join(dir, "seq.mmd"), "sequenceDiagram\n  participant Alice\n  Alice->>Alice: hi\n");
+  writeFileSync(join(dir, "mm.mmd"), "mindmap\n  root((r))\n    a\n");
+  writeFileSync(join(dir, "g.mmd"), "gantt\n  dateFormat YYYY-MM-DD\n  A :done, a1, 2024-01-01, 2d\n");
+  const s = await start([dir, "--port", "0"]);
+  try {
+    const { body } = await getText(s.url + "/");
+    const dark = body.slice(body.indexOf("@media(prefers-color-scheme:dark){.svg{"));
+    const svgOf = async (name) => (await state(s)).files.find((f) => f.path.endsWith(name)).diagrams[0].svg;
+    // literal actor fill: must be overridden by a dark selector, with a dark box colour
+    const actorFill = /<rect class="actor" fill="(#[0-9a-f]{6})"/.exec(await svgOf("seq.mmd"))?.[1];
+    assert.ok(actorFill, "actor rect has a literal palette fill");
+    assert.ok(dark.includes(`[fill="${actorFill}"]`), `dark block overrides fill ${actorFill}`);
+    assert.match(dark, /\{fill:var\(--mermaid-mainBkg\)\}/);
+    // variable-driven slots: every pastel variable the SVGs read is set in the dark block
+    const mm = await svgOf("mm.mmd");
+    assert.match(mm, /--mermaid-mindmapSectionFill1,#/);
+    assert.ok(dark.includes("--mermaid-mindmapSectionFill1:"));
+    assert.ok(dark.includes("--mermaid-timelineSlotFill0:") && dark.includes("--mermaid-kanbanColumn2:"));
+    assert.ok(dark.includes("--mermaid-quadrant1Fill:") && dark.includes("--mermaid-taskBkgColor:"));
+    assert.match(await svgOf("g.mmd"), /--mermaid-doneTaskBkgColor,/);
+    assert.ok(dark.includes("--mermaid-doneTaskBkgColor:"));
+  } finally {
+    await stop(s);
+  }
+});

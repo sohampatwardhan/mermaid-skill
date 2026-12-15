@@ -170,6 +170,29 @@ function watchDir(dir, accept) {
   }
 }
 
+// The themable SVG reads `--mermaid-<name>` variables with light defaults. v13 paints per-slot pastel
+// fills (Tailwind-50 palette) either through variables (mindmap, timeline, kanban, ...) or as literal
+// fill attributes (actors, classes, entities, ...). In dark mode both are pointed at the dark box
+// colour, since the text inside is light. User styles (classDef, style, inline) are left alone.
+const PALETTE_50 = "#fdf4ff #f0fdfa #fff7ed #ecfeff #f0fdf4 #f5f3ff #fef2f2 #fefce8 #eef2ff #f7fee7 #f0f9ff #fff1f2".split(" ");
+const BOX = "#2b2f3d";
+const SLOT_VARS = { mindmapSectionFill: [1, 12], timelineSlotFill: [0, 11], kanbanColumn: [1, 12], treemapSectionFill: [0, 11], gitBranchLabelBkg: [0, 7], fillType: [0, 7] };
+const DARK_VARS = [
+  `--mermaid-mainBkg:${BOX}`,
+  "--mermaid-primaryBorderColor:#8e94f2",
+  "--mermaid-primaryTextColor:#e6e8eb",
+  "--mermaid-textColor:#e6e8eb",
+  "--mermaid-lineColor:#c3c8d2",
+  "--mermaid-background:#14161a",
+  "--mermaid-dropShadow:none",
+  "--mermaid-taskBkgColor:#3b4070",
+  "--mermaid-activeTaskBkgColor:#4a5190",
+  "--mermaid-doneTaskBkgColor:#4b5060",
+  ...["#2b2f3d", "#303549", "#353b52", "#3a415b"].map((c, i) => `--mermaid-quadrant${i + 1}Fill:${c}`),
+  ...["emReadModelFill", "emCommandFill", "emEventFill", "packetBlockFillColor", "usecaseActorBkg", "usecaseBkg"].map((n) => `--mermaid-${n}:${BOX}`),
+  ...Object.entries(SLOT_VARS).flatMap(([n, [a, b]]) => Array.from({ length: b - a + 1 }, (_, i) => `--mermaid-${n}${a + i}:${BOX}`)),
+].join(";");
+
 const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mermaid preview</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1c2024;--mut:#6b7280;--card:#f6f7f9;--line:#d9dde3;--bad:#c0392b;--ok:#1a7f4b;--tag:#b45309}
@@ -182,7 +205,8 @@ h2{font:600 15px ui-monospace,monospace;margin:2rem 0 .5rem;display:flex;gap:.75
 .svg{overflow:auto;margin-top:.5rem}.svg svg{max-width:100%;height:auto}.stale svg{opacity:.35}
 .err{color:var(--bad);font:13px ui-monospace,monospace;white-space:pre-wrap;margin-top:.5rem}
 .empty{color:var(--mut);margin-top:2rem}
-@media(prefers-color-scheme:dark){.svg{--mermaid-mainBkg:#2b2f3d;--mermaid-primaryBorderColor:#8e94f2;--mermaid-primaryTextColor:#e6e8eb;--mermaid-textColor:#e6e8eb;--mermaid-lineColor:#c3c8d2;--mermaid-background:#14161a;--mermaid-dropShadow:none}}
+@media(prefers-color-scheme:dark){.svg{${DARK_VARS}}
+.svg :is(${PALETTE_50.map((h) => `[fill="${h}"]`).join(",")}){fill:var(--mermaid-mainBkg)}}
 </style>
 <body><div id="hdr" class="live down">○ reconnecting</div><div id="root"><p class="empty">loading…</p></div>
 <script>
