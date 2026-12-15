@@ -5,12 +5,12 @@
 #   reference/diagram-types.md   — shipped diagram implementations at the tag
 #   reference/syntax/<type>.md   — upstream per-type syntax docs (offline copy)
 #
-# MERMAID_REF selects the tag (default mermaid@12.0.0, the version check.sh validates with).
+# MERMAID_REF selects the tag (default mermaid@12.4.1, the version see.mjs validates with).
 # Every download goes to a temp directory first. The cache is replaced only after every
 # fetch succeeded; any failure exits 1 and leaves the existing cache untouched.
 set -euo pipefail
 
-MERMAID_REF="${MERMAID_REF:-mermaid@12.0.0}"
+MERMAID_REF="${MERMAID_REF:-mermaid@12.4.1}"
 MERMAID_VERSION="${MERMAID_REF#mermaid@}"
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

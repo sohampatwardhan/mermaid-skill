@@ -76,6 +76,6 @@ The checked matrix of types, keywords, builders, and tests is [reference/coverag
 
 ## Repair and cache
 
-`scripts/refresh.sh` rewrites `reference/diagram-types.md` and `reference/syntax/` from the pinned `mermaid@12.0.0` tag (`MERMAID_REF` overrides it). Run it when the user asks, or when a live doc shows the cache is missing a type; a single failed diagram is not a reason to refresh.
+`scripts/refresh.sh` rewrites `reference/diagram-types.md` and `reference/syntax/` from the pinned `mermaid@12.4.1` tag (`MERMAID_REF` overrides it). Run it when the user asks, or when a live doc shows the cache is missing a type; a single failed diagram is not a reason to refresh.
 
 `scripts/setup-mcp.sh` configures Mermaid MCP for Claude Code, only when the user asks. A host with its own Mermaid render tool may use it to produce an image; `check.sh` is the parse-based validation path this package tests.

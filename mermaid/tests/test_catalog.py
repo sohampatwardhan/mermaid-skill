@@ -6,6 +6,8 @@ import pytest
 
 from skill_docs import (
     CATALOG_DIR,
+    DIR_TO_TYPE,
+    REFERENCE,
     HAVE_CLI,
     SECTIONS,
     builder_state,
@@ -13,11 +15,21 @@ from skill_docs import (
     feature_ids,
     run_check_markdown,
     sections,
+    shipped_dirs,
     type_set,
 )
 
 def catalog_files():
     return sorted(CATALOG_DIR.glob("*.md"))
+
+
+def test_every_shipped_dir_is_mapped() -> None:
+    unmapped = sorted(set(shipped_dirs()) - set(DIR_TO_TYPE))
+    assert not unmapped, f"shipped diagram dirs without a DIR_TO_TYPE entry: {unmapped}"
+
+
+def test_diagram_types_cached_at_stable_pin() -> None:
+    assert "mermaid@12.4.1" in (REFERENCE / "diagram-types.md").read_text()
 
 
 def test_catalog_stems_equal_the_type_set() -> None:

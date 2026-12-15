@@ -1,6 +1,6 @@
 # Mermaid type coverage
 
-One row per diagram type in Mermaid 12.0.0: the cached syntax pages in [syntax/](syntax/)
+One row per diagram type in Mermaid 12.4.1: the cached syntax pages in [syntax/](syntax/)
 (except `README.md` and `examples.md`) plus `info`, which has no syntax page. The type id is
 the page's file stem and the catalog file's stem. `tests/test_coverage.py` parses this table.
 

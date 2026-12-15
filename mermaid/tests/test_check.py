@@ -251,13 +251,13 @@ REFRESH = SKILL_DIR / "scripts" / "refresh.sh"
 
 def test_refresh_defaults_to_the_pinned_tag() -> None:
     script = REFRESH.read_text()
-    assert 'MERMAID_REF="${MERMAID_REF:-mermaid@12.0.0}"' in script
+    assert 'MERMAID_REF="${MERMAID_REF:-mermaid@12.4.1}"' in script
     assert "?${REF_QS}" in script  # every API listing passes ref=
     assert "${RAW}/${DOCS_PATH}/" in script  # raw downloads are tag-qualified
 
 
 def test_cache_is_stamped_with_the_pinned_version() -> None:
-    stamp = "cached against Mermaid 12.0.0"
+    stamp = "cached against Mermaid 12.4.1"
     assert stamp in (SKILL_DIR / "reference" / "diagram-types.md").read_text()
     assert stamp in (SKILL_DIR / "reference" / "syntax" / "README.md").read_text()
 

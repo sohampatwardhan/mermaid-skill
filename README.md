@@ -8,10 +8,10 @@ for Claude Code, and portable to any tool that reads the open `SKILL.md` format.
 named `mermaid`; [`mermaid/SKILL.md`](mermaid/SKILL.md) is a lean index that points at one
 catalog file per diagram type.
 
-- **One catalog file per type.** Every open-source Mermaid 12.0.0 diagram type has a file under
+- **One catalog file per type.** Every open-source Mermaid 12.4.1 diagram type has a file under
   `mermaid/reference/catalog/` with its syntax, every feature, config and theming, traps, and a
   complete worked example. An agent picks a type from the index and loads only that file. The
-  cached upstream pages stay in `mermaid/reference/syntax/`, pinned to the `mermaid@12.0.0` tag.
+  cached upstream pages stay in `mermaid/reference/syntax/`, pinned to the `mermaid@12.4.1` tag.
 - **Never presented unverified.** Every diagram is validated with `scripts/check.sh`, which
   **parses** the source with the pinned Mermaid 12.0.0 (no browser, no render) and reports the
   failing line. Mermaid diagrams live in Markdown and are rendered by whatever viewer shows the

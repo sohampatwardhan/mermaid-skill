@@ -55,10 +55,54 @@ def load_render():
     return module
 
 
+DIAGRAM_TYPES = REFERENCE / "diagram-types.md"
+
+# Upstream diagram directory -> the skill's type name (the catalog and coverage key).
+DIR_TO_TYPE = {
+    "agentflow": "agentflow",
+    "architecture": "architecture",
+    "block": "block",
+    "c4": "c4",
+    "class": "classDiagram",
+    "cynefin": "cynefin",
+    "er": "entityRelationshipDiagram",
+    "eventmodeling": "eventmodeling",
+    "flowchart": "flowchart",
+    "gantt": "gantt",
+    "git": "gitgraph",
+    "info": "info",
+    "ishikawa": "ishikawa",
+    "kanban": "kanban",
+    "mindmap": "mindmap",
+    "packet": "packet",
+    "pie": "pie",
+    "quadrant-chart": "quadrantChart",
+    "radar": "radar",
+    "railroad": "railroad",
+    "requirement": "requirementDiagram",
+    "sankey": "sankey",
+    "sequence": "sequenceDiagram",
+    "state": "stateDiagram",
+    "swimlanes": "swimlanes",
+    "timeline": "timeline",
+    "treeView": "treeView",
+    "treemap": "treemap",
+    "usecase": "usecase",
+    "user-journey": "userJourney",
+    "venn": "venn",
+    "wardley": "wardley",
+    "xychart": "xyChart",
+}
+
+
+def shipped_dirs() -> list[str]:
+    """Diagram directories listed as bullets in reference/diagram-types.md."""
+    return re.findall(r"^- `([^`]+)`\s*$", DIAGRAM_TYPES.read_text(), re.MULTILINE)
+
+
 def type_set() -> set[str]:
-    """Syntax page stems at the pinned version, minus README and examples, plus info."""
-    stems = {p.stem for p in SYNTAX_DIR.glob("*.md")} - {"README", "examples"}
-    return stems | {"info"}
+    """Skill types: one per shipped diagram directory, plus zenuml (an external plugin)."""
+    return {DIR_TO_TYPE[d] for d in shipped_dirs()} | {"zenuml"}
 
 
 def split_row(line: str) -> list[str]:
