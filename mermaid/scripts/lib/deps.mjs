@@ -37,9 +37,13 @@ export class DepsError extends Error {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ${XDG_CACHE_HOME:-~/.cache}/mermaid-skill: the per-user cache root shared by deps and see's PNGs.
+export function cacheBase() {
+  return join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "mermaid-skill");
+}
+
 function cacheRoot() {
-  const base = process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
-  return join(base, "mermaid-skill", "deps");
+  return join(cacheBase(), "deps");
 }
 
 function cacheKey() {

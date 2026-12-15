@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { typeStatus } from "../../scripts/lib/status.mjs";
+import { catalogTypeId, typeStatus } from "../../scripts/lib/status.mjs";
 
 const skill = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const run = (script, args = [], env = {}) =>
@@ -124,4 +124,13 @@ test("pins restores every file and exits 1 when npm fails", () => {
     rmSync(dir, { recursive: true, force: true });
     rmSync(bin, { recursive: true, force: true });
   }
+});
+
+test("catalogTypeId maps the header keyword to the catalog id", () => {
+  assert.equal(catalogTypeId("erDiagram\n  A ||--o{ B : has"), "entityRelationshipDiagram");
+  assert.equal(catalogTypeId("graph TD\n  A-->B"), "flowchart");
+  assert.equal(catalogTypeId("---\ntitle: x\n---\n%%{init: {}}%%\n\n%% c\nsequenceDiagram\n  A->>B: hi"), "sequenceDiagram");
+  assert.equal(catalogTypeId("GANTT\n"), "gantt");
+  assert.equal(catalogTypeId("nonsense\n"), null);
+  assert.equal(catalogTypeId(""), null);
 });

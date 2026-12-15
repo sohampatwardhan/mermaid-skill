@@ -168,3 +168,17 @@ export function typeStatus(typeId, root = defaultRoot) {
   const t = readStatus(root).types[typeId];
   return t ? { status: t.status, keywords: t.keywords, since: t.since } : null;
 }
+
+// Catalog type id of a diagram source, from its header keyword (see headerLine) looked up in the
+// keywords of status.json: exact match first, then case-insensitive. null when nothing matches.
+export function catalogTypeId(source, root = defaultRoot) {
+  const lines = source.split(/\r?\n/);
+  const at = headerLine(lines);
+  if (at < 0) return null;
+  const word = lines[at].trim().split(/\s+/)[0];
+  const entries = Object.entries(readStatus(root).types);
+  const hit =
+    entries.find(([, t]) => t.keywords.includes(word)) ??
+    entries.find(([, t]) => t.keywords.some((k) => k.toLowerCase() === word.toLowerCase()));
+  return hit ? hit[0] : null;
+}
