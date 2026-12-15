@@ -1,6 +1,6 @@
 ---
 name: mermaid
-description: Write, fix and validate Mermaid diagrams (flowchart, sequence, class, ER, gantt, C4, mindmap, pie and every open-source Mermaid 12 type) in Markdown notes. Renders each to a PNG with scripts/see.mjs and parse-checks on v12; scripts/preview.mjs gives the user a live preview.
+description: Write, fix and validate Mermaid diagrams (flowchart, sequence, class, ER, gantt, C4, mindmap, pie, any Mermaid 12 type) in Markdown notes, or a block that fails to render. Renders to a PNG with scripts/see.mjs, parse-checks on v12; scripts/preview.mjs gives users a live preview.
 metadata:
   author: sohampatwardhan
   version: "3.0.0"

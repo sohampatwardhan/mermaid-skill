@@ -46,8 +46,11 @@ def test_skill_within_token_budget() -> None:
 def test_description_triggers_on_user_intent() -> None:
     desc = frontmatter(SKILL.read_text())["description"]
     assert len(desc) <= 300, len(desc)
-    for word in ("diagram", "fix", "flowchart", "sequence", "PNG", "see.mjs", "preview.mjs"):
-        assert word in desc, f"description lacks {word!r}"
+    for word in ("diagrams?", "fix", "validate", "PNG", "fails to render", "flowchart", "sequence",
+                 "class", "ER", "gantt"):
+        assert re.search(rf"\b{word}\b", desc), f"description lacks {word!r}"
+    for script in ("scripts/see.mjs", "scripts/preview.mjs"):
+        assert script in desc, f"description lacks {script}"
 
 
 def test_version_is_3_0_0() -> None:
