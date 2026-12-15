@@ -43,6 +43,13 @@ def test_skill_within_token_budget() -> None:
     assert len(SKILL.read_text()) <= 4800
 
 
+def test_description_triggers_on_user_intent() -> None:
+    desc = frontmatter(SKILL.read_text())["description"]
+    assert len(desc) <= 300, len(desc)
+    for word in ("diagram", "fix", "flowchart", "sequence", "PNG", "see.mjs", "preview.mjs"):
+        assert word in desc, f"description lacks {word!r}"
+
+
 def test_version_is_3_0_0() -> None:
     match = re.search(r'^  version: "([^"]+)"$', SKILL.read_text(), re.M)
     assert match and match.group(1) == "3.0.0"

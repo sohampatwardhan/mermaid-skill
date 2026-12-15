@@ -1,6 +1,6 @@
 ---
 name: mermaid
-description: Write validated, rendered Mermaid for Markdown notes, for every open-source Mermaid 12 type. `scripts/see.mjs` renders to a PNG and parses on the stable line; `scripts/preview.mjs` is a live localhost preview for the user.
+description: Write, fix and validate Mermaid diagrams (flowchart, sequence, class, ER, gantt, C4, mindmap, pie and every open-source Mermaid 12 type) in Markdown notes. Renders each to a PNG with scripts/see.mjs and parse-checks on v12; scripts/preview.mjs gives the user a live preview.
 metadata:
   author: sohampatwardhan
   version: "3.0.0"
