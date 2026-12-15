@@ -9,13 +9,13 @@ parses on the stable line or its syntax page calls it experimental or beta.
 | `sequenceDiagram` | stable | `sequenceDiagram` | — |
 | `classDiagram` | stable | `classDiagram` | — |
 | `stateDiagram` | stable | `stateDiagram-v2`, `stateDiagram` | — |
-| `entityRelationshipDiagram` | stable | `erDiagram`, `erDiagram-beta` | — |
+| `entityRelationshipDiagram` | stable | `erDiagram` | — |
 | `gantt` | stable | `gantt` | — |
-| `timeline` | stable | `timeline`, `timeline-beta` | — |
+| `timeline` | stable | `timeline` | — |
 | `userJourney` | stable | `journey` | — |
 | `gitgraph` | stable | `gitGraph` | — |
-| `kanban` | stable | `kanban`, `kanban-beta` | — |
-| `mindmap` | stable | `mindmap`, `mindmap-beta` | — |
+| `kanban` | stable | `kanban` | — |
+| `mindmap` | stable | `mindmap` | — |
 | `pie` | stable | `pie` | — |
 | `quadrantChart` | stable | `quadrantChart` | — |
 | `xyChart` | stable | `xychart`, `xychart-beta` | — |
@@ -36,6 +36,6 @@ parses on the stable line or its syntax page calls it experimental or beta.
 | `eventmodeling` | stable | `eventmodeling` | 11.15.0 |
 | `ishikawa` | beta | `ishikawa-beta`, `ishikawa` | 11.12.3 |
 | `treeView` | beta | `treeView-beta` | 11.14.0 |
-| `railroad` | beta | `railroad-ebnf-beta` | 11.16.0 |
-| `zenuml` | stable | `zenuml`, `zenuml-beta` | — |
+| `railroad` | beta | `railroad-ebnf-beta`, `railroad-abnf-beta`, `railroad-peg-beta`, `railroad-beta` | 11.16.0 |
+| `zenuml` | stable | `zenuml` | — |
 | `info` | stable | `info` | — |

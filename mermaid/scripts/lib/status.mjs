@@ -92,6 +92,12 @@ export function sinceOf(lines) {
   return m ? m[1] : null;
 }
 
+// Listed keywords: every coverage keyword, plus the unsuffixed twin of a `-beta` one when it parses.
+const listed = (keywords, parsed) => {
+  const twins = keywords.filter((k) => k.endsWith("-beta")).map((k) => k.slice(0, -5));
+  return [...new Set([...keywords, ...twins.filter((t) => parsed.includes(t))])];
+};
+
 // Returns { line, version, types } for the stable line under `root`. One compatCheck call.
 export async function computeStatus(root = defaultRoot) {
   const channels = JSON.parse(readFileSync(join(root, "scripts", "channels.json"), "utf8"));
@@ -111,13 +117,13 @@ export async function computeStatus(root = defaultRoot) {
   const results = await compatCheck(probes);
 
   const types = {};
-  for (const { typeId, variants, idx } of plans) {
+  for (const { typeId, keywords, variants, idx } of plans) {
     const parsed = variants.filter((_, n) => results[idx[n]].ok);
     if (parsed.length === 0) throw new Error(`${typeId}: no keyword variant parses on ${channels.stable.version}`);
     const onlyBeta = parsed.every((v) => v.endsWith("-beta"));
     const lines = pageHead(root, typeId);
     const flagged = lines ? BETA_PAGE.test(lines.slice(0, 40).join("\n")) : false;
-    types[typeId] = { status: onlyBeta || flagged ? "beta" : "stable", keywords: parsed, since: sinceOf(lines) };
+    types[typeId] = { status: onlyBeta || flagged ? "beta" : "stable", keywords: listed(keywords, parsed), since: sinceOf(lines) };
   }
   return { line: "stable", version: channels.stable.version, types };
 }

@@ -88,10 +88,17 @@ test("pins --dry-run with MERMAID_SKILL_DIST_TAGS prints both proposed pins and 
   assert.deepEqual(after, before);
 });
 
-test("agentflow keywords list the variants that parse, including the bare twin", () => {
-  const k = typeStatus("agentflow").keywords;
-  assert.ok(k.includes("agentflow-beta") && k.includes("agentflow"));
+test("agentflow keywords list the bare twin that parses; radar lists none", () => {
+  assert.deepEqual(typeStatus("agentflow").keywords, ["agentflow-beta", "agentflow"]);
   assert.deepEqual(typeStatus("radar").keywords, ["radar-beta"]);
+});
+
+test("erDiagram keywords contain no -beta entry", () => {
+  assert.deepEqual(typeStatus("entityRelationshipDiagram").keywords, ["erDiagram"]);
+});
+
+test("railroad keywords equal its coverage keywords", () => {
+  assert.deepEqual(typeStatus("railroad").keywords, ["railroad-ebnf-beta", "railroad-abnf-beta", "railroad-peg-beta", "railroad-beta"]);
 });
 
 test("pins restores every file and exits 1 when npm fails", () => {
