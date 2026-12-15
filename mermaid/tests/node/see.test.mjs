@@ -1,6 +1,6 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -124,6 +124,20 @@ test("--no-compat omits v12", () => {
   assert.ok(!g.lines[0].includes("v12"));
   const a = run(["-", "--no-compat"], V12_ONLY);
   assert.equal(a.code, 0);
+});
+
+test("--no-png keeps both checks, drops the png segment and writes no PNG", () => {
+  const dir = mkdtempSync(join(tmpdir(), "see-nopng-"));
+  const go = (file) =>
+    spawnSync(process.execPath, [see, file, "--no-png", "--out", dir], { encoding: "utf8" });
+  const ok = go(fx("flow-ok.mmd"));
+  assert.equal(ok.status, 0);
+  assert.match(ok.stdout.trim(), /^OK flowchart · \d+ ms · v12 ok$/);
+  assert.ok(!existsSync(join(dir, "see")) || readdirSync(join(dir, "see")).length === 0);
+  const bad = go(fx("gantt-bad-date.mmd"));
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /^FAIL gantt/);
+  assert.ok(!existsSync(join(dir, "see")) || readdirSync(join(dir, "see")).length === 0);
 });
 
 test("empty fence fails without position or excerpt", () => {

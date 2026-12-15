@@ -3,7 +3,7 @@
 // parse-check it on v12 (stable line). A diagram passes only if both succeed. Output is terse by
 // design: one line per passing diagram, never SVG, never npm logs on stdout.
 //
-//   node see.mjs <file.mmd|file.md|-> [--ascii] [--no-compat] [--out DIR]
+//   node see.mjs <file.mmd|file.md|-> [--ascii] [--no-compat] [--no-png] [--out DIR]
 //
 // Exit codes: 0 all diagrams pass, 1 a diagram failed, 2 usage or input error, 3 dependencies.
 
@@ -16,7 +16,7 @@ import { compatCheck, extractFences, hasTextView, init, renderDiagram, toPng } f
 import { failParts } from "./lib/see-format.mjs";
 import { catalogTypeId, typeStatus } from "./lib/status.mjs";
 
-const USAGE = "usage: see.mjs <file.mmd|file.md|-> [--ascii] [--no-compat] [--out DIR]";
+const USAGE = "usage: see.mjs <file.mmd|file.md|-> [--ascii] [--no-compat] [--no-png] [--out DIR]";
 const out = (line) => process.stdout.write(line + "\n");
 const die = (message, code = 2) => {
   process.stderr.write(message + "\n");
@@ -27,14 +27,19 @@ let args;
 try {
   args = parseArgs({
     allowPositionals: true,
-    options: { ascii: { type: "boolean" }, "no-compat": { type: "boolean" }, out: { type: "string" } },
+    options: {
+      ascii: { type: "boolean" },
+      "no-compat": { type: "boolean" },
+      "no-png": { type: "boolean" },
+      out: { type: "string" },
+    },
   });
 } catch (e) {
   die(`${e.message}\n${USAGE}`);
 }
 if (args.positionals.length !== 1) die(USAGE);
 const [input] = args.positionals;
-const { ascii = false, "no-compat": noCompat = false } = args.values;
+const { ascii = false, "no-compat": noCompat = false, "no-png": noPng = false } = args.values;
 const outDir = join(args.values.out ?? cacheBase(), "see");
 
 let text;
@@ -65,7 +70,8 @@ try {
       : await renderDiagram(source, { ascii });
     const typeId = catalogTypeId(source);
     const item = { source, startLine, r, typeId, blank, type: typeId ?? (r.type || "unknown") };
-    if (r.ok) {
+    // --no-png still renders the v13 SVG (that is the check); it only skips rasterising and the write.
+    if (r.ok && !noPng) {
       try {
         const png = join(outDir, `${createHash("sha256").update(source).digest("hex").slice(0, 12)}.png`);
         mkdirSync(outDir, { recursive: true });
@@ -94,7 +100,8 @@ try {
     const { v12Part } = parts13;
     let at = startLine;
     if (ok) {
-      const parts = ["OK " + type, `${r.ms} ms`, item.png];
+      const parts = ["OK " + type, `${r.ms} ms`];
+      if (item.png) parts.push(item.png);
       if (typeStatus(item.typeId)?.status === "beta") parts.push("beta type");
       if (v12Part) parts.push(v12Part);
       out((prefixed ? `${input}:${at}: ` : "") + parts.join(" · "));

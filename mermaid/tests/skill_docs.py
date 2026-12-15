@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import os
 import shutil
 import subprocess
 import sys
@@ -22,8 +23,8 @@ NODE = shutil.which("node")
 
 # `see` validates a diagram only if it renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1. Both
 # lines are Node packages that scripts/lib/deps.mjs installs once (conftest provisions them, or
-# MERMAID_SKILL_DEPS points at a prebuilt tree), so the parse-dependent tests need only Node.
-HAVE_SEE = bool(NODE)
+# MERMAID_SKILL_DEPS points at a prebuilt tree), so the parse-dependent tests need Node, plus npm unless MERMAID_SKILL_DEPS is set.
+HAVE_SEE = bool(NODE and (os.environ.get("MERMAID_SKILL_DEPS") or shutil.which("npm")))
 
 SECTIONS = (
     "Keywords",
@@ -197,14 +198,15 @@ def builder_state(text: str) -> str:
 def run_see_markdown(*files: Path, timeout: int = 600) -> subprocess.CompletedProcess:
     """Run `node scripts/see.mjs` once per file; the result merges stdout and stderr in order.
 
-    PNGs go to a throwaway --out directory, so the suite never writes to the user's cache. The
+    --no-png skips rasterising (about 85% of see's time) while keeping the v13 render and v12 parse;
+    --out is a throwaway directory, so the suite never writes to the user's cache. The
     return code is the highest per-file code (0 only if every file passed).
     """
     stdout, stderr, code = [], [], 0
     with tempfile.TemporaryDirectory() as out:
         for file in files:
             result = subprocess.run(
-                [NODE or "node", str(SEE), str(file), "--out", out],
+                [NODE or "node", str(SEE), str(file), "--no-png", "--out", out],
                 capture_output=True, text=True, timeout=timeout,
             )
             stdout.append(result.stdout)
