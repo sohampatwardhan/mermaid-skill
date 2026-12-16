@@ -13,11 +13,11 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import {
-  appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
+  appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync,
   renameSync, rmSync, writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -87,6 +87,25 @@ async function acquireLock(lockDir, isDone) {
   }
 }
 
+// Drops `<key>.tmp-<pid>` dirs left by installs whose process is gone (a failed or killed install).
+// Called while holding the lock, so no live install of this key is writing one.
+function removeDeadTmpDirs(finalDir) {
+  const prefix = `${basename(finalDir)}.tmp-`;
+  let names = [];
+  try {
+    names = readdirSync(dirname(finalDir));
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!name.startsWith(prefix)) continue;
+    const pid = Number(name.slice(prefix.length));
+    if (Number.isInteger(pid) && pid > 0 && pid !== process.pid && !pidAlive(pid)) {
+      rmSync(join(dirname(finalDir), name), { recursive: true, force: true });
+    }
+  }
+}
+
 function runNpmCi(cwd, line, logPath, onSpawn) {
   appendFileSync(logPath, `$ npm ci --omit=dev --no-audit --no-fund  # ${line}\n`);
   return new Promise((resolve, reject) => {
@@ -132,10 +151,15 @@ export async function ensureDeps({ quiet = true } = {}) {
   const done = () => existsSync(join(finalDir, "install.log")) && LINES.every((l) => existsSync(pathsIn(finalDir)[l]));
   if (done()) return pathsIn(finalDir);
 
-  mkdirSync(cacheRoot(), { recursive: true });
+  try {
+    mkdirSync(cacheRoot(), { recursive: true });
+  } catch (e) {
+    throw new DepsError(`cannot create the cache dir ${cacheRoot()} (${e.code ?? e.message})`, cacheRoot());
+  }
   const lockDir = `${finalDir}.lock`;
   if (await acquireLock(lockDir, done)) {
     try {
+      removeDeadTmpDirs(finalDir);
       if (!done()) {
         // Announced once, and only when npm actually starts, so a missing npm yields one error line.
         let announced = quiet;
@@ -151,30 +175,10 @@ export async function ensureDeps({ quiet = true } = {}) {
   return pathsIn(finalDir);
 }
 
-// ESM-imports a package resolved from `modulesDir`. Mermaid's packages ship `exports` with only an
-// `import` condition, so require.resolve can fail; fall back to reading the entry from package.json.
+// ESM-imports a package resolved from `modulesDir` (Node's require resolution, which both packages
+// render.mjs loads from the beta line, mermaid and @resvg/resvg-js, support).
 export async function importFrom(modulesDir, specifier) {
-  const req = createRequire(join(modulesDir, "_.cjs"));
-  let file;
-  try {
-    file = req.resolve(specifier);
-  } catch {
-    const parts = specifier.split("/");
-    const name = specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
-    const pkgDir = join(modulesDir, ...name.split("/"));
-    const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
-    const sub = specifier.slice(name.length);
-    let entry;
-    if (sub) {
-      entry = pkg.exports?.["." + sub];
-    } else {
-      const root = pkg.exports?.["."] ?? pkg.exports;
-      entry = typeof root === "string" ? root : root?.import ?? root?.default ?? pkg.module ?? pkg.main;
-    }
-    if (entry && typeof entry === "object") entry = entry.import ?? entry.default;
-    if (!entry) entry = sub ? "." + sub : "index.js";
-    file = join(pkgDir, entry);
-  }
+  const file = createRequire(join(modulesDir, "_.cjs")).resolve(specifier);
   return import(pathToFileURL(file).href);
 }
 

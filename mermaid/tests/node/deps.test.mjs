@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const depsUrl = new URL("../../scripts/lib/deps.mjs", import.meta.url);
@@ -84,4 +85,40 @@ test("no npm gives exit 3 with one line", async () => {
   assert.equal(lines.length, 1, r.stderr);
   assert.match(lines[0], /install\.log/);
   assert.doesNotMatch(r.stderr, /\bat /);
+});
+
+// The cache key deps.mjs uses: first 12 hex of sha256 over both lockfiles.
+function cacheKey() {
+  const h = createHash("sha256");
+  for (const line of ["beta", "stable"]) h.update(readFileSync(join(here, "..", "..", "scripts", "deps", line, "package-lock.json")));
+  return h.digest("hex").slice(0, 12);
+}
+
+test("a dead owner's lock and tmp dir are cleared instead of waited on", async () => {
+  const cache = mkdtempSync(join(tmpdir(), "mskill-stale-"));
+  const emptyBin = mkdtempSync(join(tmpdir(), "mskill-bin-"));
+  const root = join(cache, "mermaid-skill", "deps");
+  const dead = spawnSync(process.execPath, ["-e", ""]).pid; // exited, so its pid is free
+  const lock = join(root, `${cacheKey()}.lock`);
+  const tmp = join(root, `${cacheKey()}.tmp-${dead}`);
+  mkdirSync(lock, { recursive: true });
+  writeFileSync(join(lock, "pid"), String(dead));
+  mkdirSync(join(tmp, "beta"), { recursive: true });
+  const started = Date.now();
+  // No npm on PATH: the install fails fast once the lock is taken, which is all this test needs.
+  const r = await runEnsure(cleanEnv({ XDG_CACHE_HOME: cache, PATH: emptyBin }));
+  assert.equal(r.code, 3, r.stderr);
+  assert.ok(Date.now() - started < 30000, "did not wait out the lock timeout");
+  assert.equal(existsSync(lock), false, "lock released");
+  assert.equal(existsSync(tmp), false, "dead install's tmp dir removed");
+});
+
+test("an unusable cache dir gives exit 3 with one line", async () => {
+  const parent = mkdtempSync(join(tmpdir(), "mskill-file-"));
+  const file = join(parent, "not-a-dir");
+  writeFileSync(file, "");
+  const r = await runEnsure(cleanEnv({ XDG_CACHE_HOME: file }));
+  assert.equal(r.code, 3, r.stderr);
+  assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
+  assert.match(r.stderr, /cannot create the cache dir/);
 });
