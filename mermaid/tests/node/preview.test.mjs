@@ -1,6 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { get } from "node:http";
 import { connect, createServer } from "node:net";
@@ -426,5 +427,43 @@ test("dark block recolours the per-slot pastel palette that light text would sit
     assert.ok(dark.includes("--mermaid-doneTaskBkgColor:"));
   } finally {
     await stop(s);
+  }
+});
+
+test("CSP allows the page script by hash only: no 'unsafe-inline' in script-src", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  writeFileSync(join(dir, "a.mmd"), OK_FLOW);
+  const s = await start([dir, "--port", "0"]);
+  try {
+    const page = await getText(s.url + "/");
+    const csp = page.headers["content-security-policy"];
+    const directives = Object.fromEntries(csp.split(";").map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+    assert.deepEqual(directives["default-src"], ["'none'"]);
+    const scriptSrc = directives["script-src"];
+    assert.ok(scriptSrc, csp);
+    assert.ok(!scriptSrc.includes("'unsafe-inline'"), csp);
+    assert.ok(!scriptSrc.includes("'unsafe-eval'") && !scriptSrc.includes("'unsafe-hashes'"), csp);
+    // exactly one inline script, and the policy's hash is that script's
+    const scripts = [...page.body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    assert.equal(scripts.length, 1);
+    assert.equal((page.body.match(/<script/g) || []).length, 1);
+    assert.deepEqual(scriptSrc, [`'sha256-${createHash("sha256").update(scripts[0]).digest("base64")}'`]);
+    for (const d of ["base-uri", "form-action", "frame-ancestors"]) assert.deepEqual(directives[d], ["'none'"], d);
+  } finally {
+    await stop(s);
+  }
+});
+
+test("a broken symlink in a watched directory is skipped", async () => {
+  const dir = tmp();
+  cleanups.push(dir);
+  writeFileSync(join(dir, "a.mmd"), OK_FLOW);
+  symlinkSync(join(dir, "gone.mmd"), join(dir, "dangling.mmd"));
+  const s = await start([dir, "--port", "0"]);
+  try {
+    assert.match(s.line, /watching 1 files$/);
+  } finally {
+    assert.equal(await stop(s), 0);
   }
 });

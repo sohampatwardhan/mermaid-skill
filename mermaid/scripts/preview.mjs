@@ -6,6 +6,7 @@
 //
 // stdout carries one start line and nothing else. Exit codes: 0 clean stop, 2 bad input, 3 dependencies.
 
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync, watch } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve } from "node:path";
@@ -93,7 +94,7 @@ async function build(path) {
     if (it.r.ok) d.svg = it.r.svg;
     else {
       const { line, column, message, excerpt } = it.r.error;
-      d.error = { line: line + off, column, message: shiftLineRefs(message, off), excerpt };
+      d.error = { line: line === null ? null : line + off, column, message: shiftLineRefs(message, off), excerpt };
     }
     return d;
   });
@@ -139,7 +140,12 @@ for (const p of fileRoots) files.set(p, null);
 for (const d of dirRoots) {
   for (const name of readdirSync(d).sort()) {
     const p = join(d, name);
-    if ((isMmd(p) || (isMd(p) && hasFences(p))) && statSync(p).isFile()) files.set(p, null);
+    if (!(isMmd(p) || (isMd(p) && hasFences(p)))) continue;
+    try {
+      if (statSync(p).isFile()) files.set(p, null);
+    } catch {
+      /* broken symlink or vanished file: skip it */
+    }
   }
 }
 
@@ -193,6 +199,53 @@ const DARK_VARS = [
   ...Object.entries(SLOT_VARS).flatMap(([n, [a, b]]) => Array.from({ length: b - a + 1 }, (_, i) => `--mermaid-${n}${a + i}:${BOX}`)),
 ].join(";");
 
+// The page's only script. It is allowed by its hash, so the CSP carries no 'unsafe-inline' for scripts:
+// event-handler attributes or <script> elements inside a rendered SVG never run.
+const SCRIPT = `
+const root=document.getElementById("root"),hdr=document.getElementById("hdr");
+const good=new Map(),secs=new Map();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+function card(path,d){
+  const k=path+"#"+d.index;if(d.ok)good.set(k,d.svg);
+  const c=el("div","card"),m=el("div","meta");
+  m.append(el("span","",d.type),el("span","",d.ms+" ms"));
+  if(d.compat){const v12=d.compat,v=el("span","",v12.ok===null?"v12 unchecked":v12.ok?"v12 ok":"v12 "+(v12.line===null?"":"line "+v12.line+": ")+v12.message);
+    if(v12.ok===null)v.title=v12.message;m.append(v);}
+  else if(d.type!=="empty")m.append(el("span","","v12 \\u2026"));
+  if(d.beta)m.append(el("span","beta","beta type"));
+  m.append(el("span","","line "+d.line));
+  c.append(m);
+  if(!d.ok){const e=d.error;
+    c.append(el("div","err","\\u2717 "+(e.line===null?"":"line "+e.line+(e.column?":"+e.column:"")+" ")+e.message+(e.excerpt?"\\n"+e.excerpt:"")));}
+  if(good.has(k)){const s=el("div","svg"+(d.ok?"":" stale"));s.innerHTML=good.get(k);c.append(s);}
+  return c;
+}
+function show(f){
+  let s=secs.get(f.path);
+  if(!s){s=el("section");secs.set(f.path,s);root.querySelector(".empty")?.remove();root.append(s);}
+  const h=el("h2","",f.path);if(f.missing)h.append(el("span","gone","missing"));
+  s.replaceChildren(h,...f.diagrams.map(d=>card(f.path,d)));
+}
+function resync(){fetch("/state").then(r=>r.json()).then(st=>{root.replaceChildren();secs.clear();st.files.forEach(show);
+  if(!st.files.length)root.append(el("p","empty","no diagrams yet"));});}
+const es=new EventSource("/events");
+es.onopen=()=>{hdr.textContent="\\u25cf live";hdr.className="live";resync()};
+es.onerror=()=>{hdr.textContent="\\u25cb reconnecting";hdr.className="live down"};
+es.addEventListener("file",e=>show(JSON.parse(e.data)));
+`;
+const SCRIPT_HASH = `'sha256-${createHash("sha256").update(SCRIPT).digest("base64")}'`;
+const CSP = [
+  "default-src 'none'",
+  `script-src ${SCRIPT_HASH}`,
+  // Mermaid's SVG carries its own <style> element and style attributes.
+  "style-src 'unsafe-inline'",
+  "connect-src 'self'",
+  "img-src data:",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mermaid preview</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1c2024;--mut:#6b7280;--card:#f6f7f9;--line:#d9dde3;--bad:#c0392b;--ok:#1a7f4b;--tag:#b45309}
@@ -209,38 +262,7 @@ h2{font:600 15px ui-monospace,monospace;margin:2rem 0 .5rem;display:flex;gap:.75
 .svg :is(${PALETTE_50.map((h) => `[fill="${h}"]`).join(",")}){fill:var(--mermaid-mainBkg)}}
 </style>
 <body><div id="hdr" class="live down">○ reconnecting</div><div id="root"><p class="empty">loading…</p></div>
-<script>
-const root=document.getElementById("root"),hdr=document.getElementById("hdr");
-const good=new Map(),secs=new Map();
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-function card(path,d){
-  const k=path+"#"+d.index;if(d.ok)good.set(k,d.svg);
-  const c=el("div","card"),m=el("div","meta");
-  m.append(el("span","",d.type),el("span","",d.ms+" ms"));
-  if(d.compat){const c=d.compat,v=el("span","",c.ok===null?"v12 unchecked":c.ok?"v12 ok":"v12 "+(c.line===null?"":"line "+c.line+": ")+c.message);
-    if(c.ok===null)v.title=c.message;m.append(v);}
-  else if(d.type!=="empty")m.append(el("span","","v12 \\u2026"));
-  if(d.beta)m.append(el("span","beta","beta type"));
-  m.append(el("span","","line "+d.line));
-  c.append(m);
-  if(!d.ok){const e=d.error;
-    c.append(el("div","err","\\u2717 line "+e.line+(e.column?":"+e.column:"")+" "+e.message+(e.excerpt?"\\n"+e.excerpt:"")));}
-  if(good.has(k)){const s=el("div","svg"+(d.ok?"":" stale"));s.innerHTML=good.get(k);c.append(s);}
-  return c;
-}
-function show(f){
-  let s=secs.get(f.path);
-  if(!s){s=el("section");secs.set(f.path,s);root.querySelector(".empty")?.remove();root.append(s);}
-  const h=el("h2","",f.path);if(f.missing)h.append(el("span","gone","missing"));
-  s.replaceChildren(h,...f.diagrams.map(d=>card(f.path,d)));
-}
-function resync(){fetch("/state").then(r=>r.json()).then(st=>{root.replaceChildren();secs.clear();st.files.forEach(show);
-  if(!st.files.length)root.append(el("p","empty","no diagrams yet"));});}
-const es=new EventSource("/events");
-es.onopen=()=>{hdr.textContent="\\u25cf live";hdr.className="live";resync()};
-es.onerror=()=>{hdr.textContent="\\u25cb reconnecting";hdr.className="live down"};
-es.addEventListener("file",e=>show(JSON.parse(e.data)));
-</script></html>`;
+<script>${SCRIPT}</script></html>`;
 
 const server = createServer((req, res) => {
   const host = req.headers.host ?? "";
@@ -256,7 +278,7 @@ const server = createServer((req, res) => {
     res.writeHead(200, {
       ...base,
       "content-type": "text/html; charset=utf-8",
-      "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:",
+      "content-security-policy": CSP,
     });
     res.end(PAGE);
   } else if (url === "/state") {
