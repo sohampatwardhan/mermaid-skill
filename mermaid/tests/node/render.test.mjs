@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureDeps, importFrom } from "../../scripts/lib/deps.mjs";
-import { init, renderDiagram, toPng, extractFences, compatCheck, hasTextView } from "../../scripts/lib/render.mjs";
+import { init, renderDiagram, toPng, extractFences, compatCheck, hasTextView, describeError } from "../../scripts/lib/render.mjs";
 
 const fx = (name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", name), "utf8");
 
@@ -157,4 +157,19 @@ test("compatCheck maps parse results from the stable line", async () => {
   assert.equal(out[1].line, 2);
   assert.ok(out[1].message.length > 0);
   assert.deepEqual(await compatCheck([]), []);
+});
+
+test("extractFences finds fences indented inside list items and de-indents their body", () => {
+  const md = "- item\n\n  ```mermaid\n  flowchart TD\n    A-->B\n  ```\n\n1. step\n\n    ~~~mermaid\n    pie\n      \"a\" : 1\n    ~~~\n";
+  const f = extractFences(md);
+  assert.deepEqual(f.map((x) => x.startLine), [4, 11]);
+  assert.equal(f[0].source, "flowchart TD\n  A-->B");
+  assert.equal(f[1].source, 'pie\n  "a" : 1');
+});
+
+test("describeError gives no line, column or excerpt when the error has no real position", () => {
+  assert.deepEqual(describeError(new Error("boom"), "pie\n x"), { line: null, column: null, message: "boom", excerpt: null });
+  // a position past the end of the source is not a real one either
+  assert.equal(describeError(new Error("Error at line 9, column 2: bad"), "pie").line, null);
+  assert.deepEqual(describeError(new Error("Error at line 2, column 3: bad"), "pie\n x y"), { line: 2, column: 3, message: "bad", excerpt: " x y" });
 });

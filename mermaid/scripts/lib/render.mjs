@@ -64,7 +64,7 @@ const serial = (fn) => {
   return run;
 };
 
-function describeError(err, source) {
+export function describeError(err, source) {
   let line = Number.isInteger(err?.line) ? err.line : null;
   let column = Number.isInteger(err?.column) ? err.column : null;
   const raw = String(err?.message ?? err);
@@ -77,13 +77,15 @@ function describeError(err, source) {
   }
   const message = raw.split("\n")[0].replace(/^Error at line \d+, column \d+:\s*/, "");
   const lines = source.split(/\r?\n/);
-  return { line: line ?? 1, column, message, excerpt: line !== null && lines[line - 1] !== undefined ? lines[line - 1] : null };
+  const excerpt = line !== null && lines[line - 1] !== undefined ? lines[line - 1] : null;
+  // No real position: line stays null, so callers print the message without a line or caret.
+  return { line: excerpt === null ? null : line, column: excerpt === null ? null : column, message, excerpt };
 }
 
 export async function renderDiagram(source, { svgFlavor = "literal", ascii = false } = {}) {
   const { mermaid } = await init();
-  const started = performance.now();
   return serial(async () => {
+    const started = performance.now(); // render time only, not time spent queued behind other renders
     let type = firstWord(source);
     try {
       type = await mermaid.detectType(source);
@@ -125,23 +127,27 @@ export async function toPng(literalSvg, { width = 900 } = {}) {
 }
 
 // Mermaid fences (``` or ~~~ with "mermaid" as the first word of the info string) of a Markdown
-// file. Other fences are consumed up to their closing fence but not returned. startLine is the 1-based file line of the
-// first source line (the line after the opening fence).
+// file. Other fences are consumed up to their closing fence but not returned. startLine is the
+// 1-based file line of the first source line (the line after the opening fence).
+//
+// Fences may be indented by any amount, because a fence inside a list item sits at the item's
+// content column (often 2-4+ spaces); skipping one would leave a diagram silently unchecked. As in
+// CommonMark, each body line loses up to as many leading spaces as the opening fence had.
 export function extractFences(markdown) {
   const lines = markdown.split(/\r?\n/);
   const fences = [];
   for (let i = 0; i < lines.length; i++) {
-    const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i]);
-    if (!open || (open[1][0] === "`" && open[2].includes("`"))) continue;
-    const [fenceChar, fenceLen] = [open[1][0], open[1].length];
+    const open = /^( *)(`{3,}|~{3,})(.*)$/.exec(lines[i]);
+    if (!open || (open[2][0] === "`" && open[3].includes("`"))) continue;
+    const [indent, fenceChar, fenceLen] = [open[1].length, open[2][0], open[2].length];
     const body = [];
     let j = i + 1;
     for (; j < lines.length; j++) {
-      const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(lines[j]);
+      const close = /^ *(`{3,}|~{3,})\s*$/.exec(lines[j]);
       if (close && close[1][0] === fenceChar && close[1].length >= fenceLen) break;
-      body.push(lines[j]);
+      body.push(lines[j].replace(new RegExp(`^ {0,${indent}}`), ""));
     }
-    if (open[2].trim().split(/\s+/)[0] === "mermaid") fences.push({ source: body.join("\n"), startLine: i + 2 });
+    if (open[3].trim().split(/\s+/)[0] === "mermaid") fences.push({ source: body.join("\n"), startLine: i + 2 });
     i = j;
   }
   return fences;
