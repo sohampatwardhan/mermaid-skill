@@ -130,21 +130,33 @@ export async function toPng(literalSvg, { width = 900 } = {}) {
 // file. Other fences are consumed up to their closing fence but not returned. startLine is the
 // 1-based file line of the first source line (the line after the opening fence).
 //
-// Fences may be indented by any amount, because a fence inside a list item sits at the item's
-// content column (often 2-4+ spaces); skipping one would leave a diagram silently unchecked. As in
-// CommonMark, each body line loses up to as many leading spaces as the opening fence had.
+// A fence may sit at 0-3 spaces, or deeper only inside a list item, at the item's content column
+// (plus up to 3): skipping such a fence would leave a diagram silently unchecked, while a 4-space
+// indented code block outside a list is code, not a fence. As in CommonMark, each body line loses up
+// to as many leading spaces as the opening fence had, and the closing fence may be indented at most
+// 3 spaces more than the opening one.
 export function extractFences(markdown) {
   const lines = markdown.split(/\r?\n/);
   const fences = [];
+  let item = null; // content column of the innermost open list item, or null outside lists
   for (let i = 0; i < lines.length; i++) {
+    const marker = /^( *)([-*+]|\d{1,9}[.)])( +)\S/.exec(lines[i]);
+    if (marker) {
+      const gap = marker[3].length > 4 ? 1 : marker[3].length;
+      item = marker[1].length + marker[2].length + gap;
+    } else if (item !== null && lines[i].trim() !== "" && /^ */.exec(lines[i])[0].length < item) {
+      item = null;
+    }
     const open = /^( *)(`{3,}|~{3,})(.*)$/.exec(lines[i]);
     if (!open || (open[2][0] === "`" && open[3].includes("`"))) continue;
-    const [indent, fenceChar, fenceLen] = [open[1].length, open[2][0], open[2].length];
+    const indent = open[1].length;
+    if (indent > 3 && !(item !== null && indent >= item && indent <= item + 3)) continue;
+    const [fenceChar, fenceLen] = [open[2][0], open[2].length];
     const body = [];
     let j = i + 1;
     for (; j < lines.length; j++) {
-      const close = /^ *(`{3,}|~{3,})\s*$/.exec(lines[j]);
-      if (close && close[1][0] === fenceChar && close[1].length >= fenceLen) break;
+      const close = /^( *)(`{3,}|~{3,})\s*$/.exec(lines[j]);
+      if (close && close[1].length <= indent + 3 && close[2][0] === fenceChar && close[2].length >= fenceLen) break;
       body.push(lines[j].replace(new RegExp(`^ {0,${indent}}`), ""));
     }
     if (open[3].trim().split(/\s+/)[0] === "mermaid") fences.push({ source: body.join("\n"), startLine: i + 2 });

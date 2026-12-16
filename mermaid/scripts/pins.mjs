@@ -42,6 +42,7 @@ async function distTags() {
 let tags;
 try {
   tags = await distTags();
+  if (!tags || typeof tags !== "object") throw new Error("not a JSON object");
 } catch (e) {
   die(`cannot read the mermaid dist-tags: ${String(e.cause?.message ?? e.message).split("\n")[0]}`);
 }
@@ -69,11 +70,19 @@ try {
   die(`cannot read ${e.path ?? "a pinned file"}: ${e.code ?? e.message}`);
 }
 const restore = () => {
-  for (const [f, text] of snapshot) writeFileSync(f, text);
+  const failed = [];
+  for (const [f, text] of snapshot) {
+    try {
+      writeFileSync(f, text);
+    } catch {
+      failed.push(f);
+    }
+  }
+  return failed;
 };
 const fail = (msg) => {
-  restore();
-  console.error(`pins: ${msg}; restored the previous pins`);
+  const failed = restore();
+  console.error(`pins: ${msg}; ${failed.length ? `could not restore ${failed.join(", ")}` : "restored the previous pins"}`);
   process.exit(1);
 };
 

@@ -173,3 +173,15 @@ test("describeError gives no line, column or excerpt when the error has no real 
   assert.equal(describeError(new Error("Error at line 9, column 2: bad"), "pie").line, null);
   assert.deepEqual(describeError(new Error("Error at line 2, column 3: bad"), "pie\n x y"), { line: 2, column: 3, message: "bad", excerpt: " x y" });
 });
+
+test("extractFences: an indented code block outside a list is code, not a fence", () => {
+  // an unclosed fence shown inside an indented code block must not swallow the real diagram
+  const hide = "Example:\n\n    ```js\n    foo()\n\nText.\n\n```mermaid\npie\n  \"a\" : 1\n```\n";
+  assert.deepEqual(extractFences(hide).map((f) => [f.startLine, f.source]), [[9, 'pie\n  "a" : 1']]);
+  // fence syntax shown as an indented code block is not checked as a diagram
+  const show = "Write it like this:\n\n    ```mermaid\n    flowchart TD\n      A-->\n    ```\n";
+  assert.deepEqual(extractFences(show), []);
+  // a body line indented 4+ spaces past the opener does not close the fence
+  const deep = "```mermaid\nflowchart TD\n        ```\n  A-->B\n```\n";
+  assert.equal(extractFences(deep)[0].source, "flowchart TD\n        ```\n  A-->B");
+});

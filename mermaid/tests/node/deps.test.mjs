@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, existsSync
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const depsUrl = new URL("../../scripts/lib/deps.mjs", import.meta.url);
@@ -98,7 +98,7 @@ test("a dead owner's lock and tmp dir are cleared instead of waited on", async (
   const cache = mkdtempSync(join(tmpdir(), "mskill-stale-"));
   const emptyBin = mkdtempSync(join(tmpdir(), "mskill-bin-"));
   const root = join(cache, "mermaid-skill", "deps");
-  const dead = spawnSync(process.execPath, ["-e", ""]).pid; // exited, so its pid is free
+  const dead = 4194305; // above Linux pid_max (2^22), so never a live process
   const lock = join(root, `${cacheKey()}.lock`);
   const tmp = join(root, `${cacheKey()}.tmp-${dead}`);
   mkdirSync(lock, { recursive: true });

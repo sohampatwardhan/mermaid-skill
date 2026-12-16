@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import {
   appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync,
-  renameSync, rmSync, writeFileSync,
+  renameSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -25,6 +25,7 @@ const LINES = ["beta", "stable"];
 const depsRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "deps");
 const LOCK_TIMEOUT_MS = 10 * 60 * 1000;
 const LOCK_POLL_MS = 200;
+const STALE_PIDLESS_MS = 60 * 1000;
 
 export class DepsError extends Error {
   constructor(message, logPath) {
@@ -73,12 +74,18 @@ async function acquireLock(lockDir, isDone) {
       writeFileSync(join(lockDir, "pid"), String(process.pid));
       return true;
     } catch (e) {
-      if (e.code !== "EEXIST") throw e;
+      if (e.code !== "EEXIST") throw new DepsError(`cannot take the install lock ${lockDir} (${e.code ?? e.message})`, lockDir);
     }
     if (isDone()) return false;
     let owner = NaN;
     try { owner = Number(readFileSync(join(lockDir, "pid"), "utf8")); } catch { /* lock just created or removed */ }
-    if (owner && !pidAlive(owner)) {
+    // Stale: its owner is gone, or it has had no pid file for a minute (owner killed between the
+    // mkdir and the pid write).
+    let pidless = false;
+    if (!owner) {
+      try { pidless = Date.now() - statSync(lockDir).mtimeMs > STALE_PIDLESS_MS; } catch { /* removed meanwhile */ }
+    }
+    if ((owner && !pidAlive(owner)) || pidless) {
       rmSync(lockDir, { recursive: true, force: true });
       continue;
     }
