@@ -5,7 +5,7 @@ The skill package declares its version the way the kiro-sdd-skills family does, 
 
     metadata:
       author: sohampatwardhan
-      version: "2.0.0"
+      version: "3.0.0"
 
 This module fails if any SKILL.md in the repository is missing `metadata.version` or carries a
 string that is not valid SemVer 2.0.0. The bump rule (PATCH / MINOR / MAJOR) is documented in

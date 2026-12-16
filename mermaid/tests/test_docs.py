@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 from skill_docs import REFERENCE, REPO_DIR, SKILL_DIR, coverage_rows, split_row, tables, type_set
 
@@ -24,9 +26,9 @@ def frontmatter(text: str) -> dict[str, str]:
 
 def index_rows() -> list[list[str]]:
     for table in tables(SKILL.read_text()):
-        if table[0] == ["Type", "Keywords", "Use for", "Catalog"]:
+        if table[0] == ["Type", "Keywords", "Status", "Use for"]:
             return table[1:]
-    raise AssertionError("SKILL.md has no Type | Keywords | Use for | Catalog index")
+    raise AssertionError("SKILL.md has no Type | Keywords | Status | Use for index")
 
 
 # --- Requirement 2 --------------------------------------------------------------------------
@@ -37,18 +39,36 @@ def test_name_is_mermaid_and_folder_is_mermaid() -> None:
     assert SKILL_DIR.name == "mermaid"
 
 
-def test_skill_is_at_most_120_lines() -> None:
-    assert len(SKILL.read_text().splitlines()) <= 120
+def test_skill_within_token_budget() -> None:
+    assert len(SKILL.read_text()) <= 4800
 
 
-def test_index_has_one_row_per_type_linking_an_existing_catalog_file() -> None:
+def test_description_triggers_on_user_intent() -> None:
+    desc = frontmatter(SKILL.read_text())["description"]
+    assert len(desc) <= 300, len(desc)
+    for word in ("diagrams?", "fix", "validate", "PNG", "fails to render", "flowchart", "sequence",
+                 "class", "ER", "gantt"):
+        assert re.search(rf"\b{word}\b", desc), f"description lacks {word!r}"
+    for script in ("scripts/see.mjs", "scripts/preview.mjs"):
+        assert script in desc, f"description lacks {script}"
+
+
+def test_version_is_3_0_0() -> None:
+    match = re.search(r'^  version: "([^"]+)"$', SKILL.read_text(), re.M)
+    assert match and match.group(1) == "3.0.0"
+
+
+def test_index_columns() -> None:
+    status = json.loads((SKILL_DIR / "scripts" / "status.json").read_text())["types"]
     rows = index_rows()
-    types = {row[0] for row in rows}
-    assert types == type_set(), f"missing: {sorted(type_set() - types)}; extra: {sorted(types - type_set())}"
+    types = [row[0] for row in rows]
+    assert len(types) == len(set(types)), "duplicate index rows"
+    assert set(types) == type_set(), f"missing: {sorted(type_set() - set(types))}; extra: {sorted(set(types) - type_set())}"
     for row in rows:
-        link = re.fullmatch(r"\[[^\]]+\]\((reference/catalog/[^)]+)\)", row[3])
-        assert link, f"{row[0]}: Catalog cell is not a link: {row[3]}"
-        assert (SKILL_DIR / link.group(1)).exists(), f"{row[0]} links a missing file: {link.group(1)}"
+        assert len(row) == 4, row
+        assert row[2] == status[row[0]]["status"], f"{row[0]}: Status {row[2]!r} != status.json"
+        assert row[3] and len(row[3].split()) <= 5, f"{row[0]}: Use for must be 1-5 words: {row[3]!r}"
+        assert (SKILL_DIR / "reference" / "catalog" / f"{row[0]}.md").exists(), f"{row[0]}: no catalog file"
 
 
 def test_index_keywords_match_coverage() -> None:
@@ -66,11 +86,24 @@ def test_no_per_type_syntax_beyond_the_index() -> None:
     assert not re.search(r"^```mermaid\s*$", SKILL.read_text(), re.M)
 
 
-def test_skill_states_the_check_rule() -> None:
+def test_skill_states_the_loop() -> None:
     text = SKILL.read_text()
-    assert "scripts/check.sh" in text
-    assert "12.0.0" in text
-    assert "unverified" in text  # 2.7: say once that an unchecked diagram is unverified
+    for needle in ("scripts/see.mjs", "--ascii", "scripts/preview.mjs", "unverified", "v12", "beta"):
+        assert needle in text, f"SKILL.md does not mention {needle}"
+
+
+def test_no_check_sh_anywhere() -> None:
+    skip = {"node_modules", "deps", "__pycache__", ".pytest_cache"}
+    paths = [README] + [
+        p for p in SKILL_DIR.rglob("*")
+        if p.is_file() and not skip & set(p.relative_to(SKILL_DIR).parts) and p.suffix != ".png"
+    ]
+    for path in paths:
+        if path == Path(__file__):
+            continue
+        text = path.read_text(errors="ignore")
+        for needle in ("check.sh", "setup-mcp"):
+            assert needle not in text, f"{path} still mentions {needle}"
 
 
 def test_removed_files_are_absent_and_unlinked() -> None:

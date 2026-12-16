@@ -1,0 +1,11 @@
+{
+  "name": "mermaid-skill-deps-stable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned compat line (Mermaid 12.4.1 stable)",
+  "dependencies": {
+    "mermaid": "12.4.1",
+    "jsdom": "29.1.1",
+    "@mermaid-js/mermaid-zenuml": "1.0.1"
+  }
+}

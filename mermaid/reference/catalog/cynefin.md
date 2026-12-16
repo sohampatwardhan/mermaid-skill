@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`cynefin-beta`. Status: beta (v11.16.0+).
+`cynefin-beta`. Status: beta on Mermaid 12.4.1, since v11.16.0.
 
 ## When to use
 
@@ -65,7 +65,7 @@ themeVariables, nested under `themeVariables.cynefin`: `complexBg`, `complicated
 
 ## Traps
 
-Parse errors make the CLI exit 0 with an error SVG, so `check.sh` reports
+Parse errors make the CLI exit 0 with an error SVG, so `see` reports
 `FAIL line unknown`. Bisect by deleting lines.
 
 Items must be quoted (double or single quotes). A bare item fails:

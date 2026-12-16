@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`flowchart` (alias `graph`; the legacy `flowchart-elk` still parses). Status: stable.
+`flowchart` (alias `graph`; the legacy `flowchart-elk` still parses). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 

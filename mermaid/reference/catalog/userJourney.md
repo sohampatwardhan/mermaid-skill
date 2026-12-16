@@ -1,7 +1,7 @@
 # User journey
 
 ## Keywords
-`journey`. Status: stable.
+`journey`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 The steps a user takes to finish a task, grouped into sections, with a 1-5 satisfaction score and the actors involved in each step.

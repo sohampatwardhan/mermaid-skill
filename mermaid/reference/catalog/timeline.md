@@ -1,8 +1,7 @@
 # Timeline
 
 ## Keywords
-`timeline`, optionally followed by a direction (`timeline TD`). Status: stable (the page calls the diagram
-experimental; only the icon integration is the unstable part).
+`timeline`, optionally followed by a direction (`timeline TD`). Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A chronology: ordered time periods, each with one or more events, optionally grouped into sections.

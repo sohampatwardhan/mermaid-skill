@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`agentflow-beta`, optionally followed by a direction. Status: beta (Mermaid 12.0.0+).
+`agentflow-beta`, optionally followed by a direction. Status: stable on Mermaid 12.4.1, since v12.0.0.
 
 ## When to use
 

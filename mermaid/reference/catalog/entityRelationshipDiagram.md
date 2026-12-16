@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`erDiagram`. Status: stable.
+`erDiagram`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 

@@ -3,7 +3,7 @@
 ## Keywords
 `zenuml`. External diagram (`@mermaid-js/mermaid-zenuml` 1.0.1 on `@zenuml/core` 3.50.1); Mermaid CLI 12.0.0 bundles it
 and registers it with `registerExternalDiagrams`, so `mmdc` renders it with no extra setup. A web page must import and
-register it itself. Status: stable (the page marks the integration experimental).
+register it itself. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A sequence diagram written as code-like method calls, with nesting by `{}` and control flow (`if`, `while`, `try`, `par`).
@@ -88,7 +88,7 @@ The page documents no themeVariables.
 message, and the SVG gets no `<title>` or `<desc>`.
 
 ## Traps
-The ZenUML parser is lenient: `check.sh` passes almost any text after `zenuml`. A garbage line like
+The ZenUML parser is lenient: `see` passes almost any text after `zenuml`. A garbage line like
 `A->B: x {{{{ ))) if(` renders as a message. Inspect the rendered SVG, not only the exit code.
 
 An async message label runs to the end of the line, so a closing `}` on the same line becomes part of the label:

@@ -1,7 +1,7 @@
 # Kanban
 
 ## Keywords
-`kanban`. Status: stable.
+`kanban`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 A board of work items in workflow columns (Todo, In progress, Done), with optional assignee, ticket and priority per card.

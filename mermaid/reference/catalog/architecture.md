@@ -1,7 +1,7 @@
 # Architecture diagram
 
 ## Keywords
-`architecture-beta` (no alias). Status: beta.
+`architecture-beta` (no alias). Status: beta on Mermaid 12.4.1, since v11.1.0.
 
 ## When to use
 Cloud or CI/CD topology: services and resources with icons, grouped into boundaries, connected by side-anchored edges. Nearest alternative: `C4Context` / `C4Container` for C4-level modelling, or `flowchart` for free-form boxes and arrows.
@@ -102,7 +102,7 @@ themeVariables: `archEdgeColor`, `archEdgeArrowColor`, `archEdgeWidth`, `archGro
 Icons: built-ins are `cloud`, `database`, `disk`, `internet`, `server`. Anything else uses `pack:name` (for example `logos:aws-ec2`) after the pack is registered (`mermaid.registerIconPacks(...)` in a page, `mmdc --iconPacks @iconify-json/logos` on the CLI).
 
 ## Traps
-- An unregistered icon (bare `foo` or `logos:aws-ec2` without `--iconPacks`) does not fail: it renders a blue `?` placeholder. `check.sh` passes it, so look at the SVG.
+- An unregistered icon (bare `foo` or `logos:aws-ec2` without `--iconPacks`) does not fail: it renders a blue `?` placeholder. `see` passes it, so look at the PNG.
 - Two edges with the same endpoints in the same order fail: `a:R -- L:b` then `a:T -- B:b` gives "Can not create second element with ID `a-b`". Reverse the order (`b:B -- T:a`) or route one through a junction.
 - A group id cannot be an edge endpoint (`a:R -- L:g` crashes with `TypeError`); use `service{group}` on a service inside the group.
 - `{group}` only works on a service that is inside a group.

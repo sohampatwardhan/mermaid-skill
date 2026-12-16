@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import builder_harness as h
-from skill_docs import HAVE_CLI, load_render
+from skill_docs import HAVE_SEE, load_render
 
 render = load_render()
 IRError = render.IRError
@@ -101,7 +101,7 @@ def test_batch_maps_lines_to_cases() -> None:
     assert lines[starts[1][0] - 1] == "pie"
 
 
-@pytest.mark.skipif(not HAVE_CLI, reason="needs Node and the pinned Mermaid 12.0.0 parser")
+@pytest.mark.skipif(not HAVE_SEE, reason="needs Node (see renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1)")
 def test_batch_reports_the_failing_case() -> None:
     cases = [h.Case("good", "info\n"), h.Case("bad", "flowchart TD\n  A --> B\n  B --> --> C\n")]
     problems = h.run_batch(cases)

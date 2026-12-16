@@ -1,7 +1,7 @@
 # Venn diagram
 
 ## Keywords
-`venn-beta`. Status: beta.
+`venn-beta`. Status: beta on Mermaid 12.4.1, since v11.12.3.
 
 ## When to use
 Show how a few sets overlap, with labelled intersections and optional items inside each region.

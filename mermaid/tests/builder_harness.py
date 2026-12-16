@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from corpus import HOSTILE, PLAIN
-from skill_docs import CATALOG_DIR, SKILL_DIR, run_check_markdown, sections, tables, unticked
+from skill_docs import CATALOG_DIR, SKILL_DIR, run_see_markdown, sections, tables, unticked
 
 FIXTURES = SKILL_DIR / "tests" / "fixtures"
 NOT_RENDERED = "does not render in 12.0.0"
@@ -238,7 +238,7 @@ def check_strictness(render: Render, error_type: type, probes: dict, maximal: di
     return problems
 
 
-# --- pinned check batch ---------------------------------------------------------------------
+# --- see batch ---------------------------------------------------------------------
 
 
 def batch_markdown(cases: list[Case]) -> tuple[str, list[tuple[int, str]]]:
@@ -254,17 +254,18 @@ def batch_markdown(cases: list[Case]) -> tuple[str, list[tuple[int, str]]]:
 
 
 def run_batch(cases: list[Case]) -> list[str]:
-    """Validate every case through `check.sh --markdown` once; return failures by case label."""
+    """Validate every case through `see` once (renders on v13, parses on v12.4.1); return failures by label."""
     text, starts = batch_markdown(cases)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "batch.md"
         path.write_text(text)
-        result = run_check_markdown(path)
+        result = run_see_markdown(path)
     if result.returncode == 0:
         return []
     problems = []
     for line in result.stdout.splitlines():
-        hit = re.match(rf"{re.escape(str(path))}:(\d+): (.*)", line)
+        # FAIL lines only: excerpt and caret lines are indented, and OK lines are not failures.
+        hit = re.match(rf"{re.escape(str(path))}:(\d+): FAIL (.*)$", line)
         if hit:
             number = int(hit.group(1))
             label = max((s for s in starts if s[0] <= number), default=(0, "?"))[1]

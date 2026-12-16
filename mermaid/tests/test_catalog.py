@@ -1,4 +1,4 @@
-"""Catalog files: one per type, fixed sections, feature ids, and every fence passes check.sh."""
+"""Catalog files: one per type, fixed sections, feature ids, and every fence passes see."""
 
 from __future__ import annotations
 
@@ -6,18 +6,30 @@ import pytest
 
 from skill_docs import (
     CATALOG_DIR,
-    HAVE_CLI,
+    DIR_TO_TYPE,
+    REFERENCE,
+    HAVE_SEE,
     SECTIONS,
     builder_state,
     coverage_rows,
     feature_ids,
-    run_check_markdown,
+    run_see_markdown,
     sections,
+    shipped_dirs,
     type_set,
 )
 
 def catalog_files():
     return sorted(CATALOG_DIR.glob("*.md"))
+
+
+def test_every_shipped_dir_is_mapped() -> None:
+    unmapped = sorted(set(shipped_dirs()) - set(DIR_TO_TYPE))
+    assert not unmapped, f"shipped diagram dirs without a DIR_TO_TYPE entry: {unmapped}"
+
+
+def test_diagram_types_cached_at_stable_pin() -> None:
+    assert "mermaid@12.4.1" in (REFERENCE / "diagram-types.md").read_text()
 
 
 def test_catalog_stems_equal_the_type_set() -> None:
@@ -52,10 +64,10 @@ def test_builder_section_matches_coverage(path) -> None:
     assert builder_state(path.read_text()) == rows[path.stem].builder
 
 
-@pytest.mark.skipif(not HAVE_CLI, reason="needs Node and the pinned Mermaid 12.0.0 parser")
-def test_every_catalog_fence_passes_check() -> None:
+@pytest.mark.skipif(not HAVE_SEE, reason="needs Node (see renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1)")
+def test_every_catalog_fence_passes_see() -> None:
     files = catalog_files()
     if not files:
         pytest.skip("no catalog files yet")
-    result = run_check_markdown(*files)
+    result = run_see_markdown(*files)
     assert result.returncode == 0, result.stdout + result.stderr

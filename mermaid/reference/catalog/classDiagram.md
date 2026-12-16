@@ -2,7 +2,7 @@
 
 ## Keywords
 
-`classDiagram`. Status: stable.
+`classDiagram`. Status: stable on Mermaid 12.4.1.
 
 ## When to use
 

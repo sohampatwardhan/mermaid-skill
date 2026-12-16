@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import re
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,18 +18,13 @@ REFERENCE = SKILL_DIR / "reference"
 SYNTAX_DIR = REFERENCE / "syntax"
 CATALOG_DIR = REFERENCE / "catalog"
 COVERAGE = REFERENCE / "coverage.md"
-CHECK = SKILL_DIR / "scripts" / "check.sh"
-PARSER = SKILL_DIR / "scripts" / "mermaid-parse.mjs"
-BASH = shutil.which("bash") or "/bin/bash"
+SEE = SKILL_DIR / "scripts" / "see.mjs"
+NODE = shutil.which("node")
 
-# check.sh validates by parsing with the pinned Mermaid 12.0.0 (Node + mermaid@12.0.0 + jsdom),
-# no browser. The parse-dependent tests need Node and a way to reach the pin: either a
-# node_modules via MERMAID_PARSE_NODE_MODULES, or npm so check.sh can install it once. HAVE_CLI
-# keeps its name as the "can we actually validate?" gate the test modules already branch on.
-HAVE_CLI = bool(
-    shutil.which("node")
-    and (os.environ.get("MERMAID_PARSE_NODE_MODULES") or shutil.which("npm"))
-)
+# `see` validates a diagram only if it renders on Mermaid 13.0.0-beta.6 and parses on 12.4.1. Both
+# lines are Node packages that scripts/lib/deps.mjs installs once (conftest provisions them, or
+# MERMAID_SKILL_DEPS points at a prebuilt tree), so the parse-dependent tests need Node, plus npm unless MERMAID_SKILL_DEPS is set.
+HAVE_SEE = bool(NODE and (os.environ.get("MERMAID_SKILL_DEPS") or shutil.which("npm")))
 
 SECTIONS = (
     "Keywords",
@@ -55,10 +51,54 @@ def load_render():
     return module
 
 
+DIAGRAM_TYPES = REFERENCE / "diagram-types.md"
+
+# Upstream diagram directory -> the skill's type name (the catalog and coverage key).
+DIR_TO_TYPE = {
+    "agentflow": "agentflow",
+    "architecture": "architecture",
+    "block": "block",
+    "c4": "c4",
+    "class": "classDiagram",
+    "cynefin": "cynefin",
+    "er": "entityRelationshipDiagram",
+    "eventmodeling": "eventmodeling",
+    "flowchart": "flowchart",
+    "gantt": "gantt",
+    "git": "gitgraph",
+    "info": "info",
+    "ishikawa": "ishikawa",
+    "kanban": "kanban",
+    "mindmap": "mindmap",
+    "packet": "packet",
+    "pie": "pie",
+    "quadrant-chart": "quadrantChart",
+    "radar": "radar",
+    "railroad": "railroad",
+    "requirement": "requirementDiagram",
+    "sankey": "sankey",
+    "sequence": "sequenceDiagram",
+    "state": "stateDiagram",
+    "swimlanes": "swimlanes",
+    "timeline": "timeline",
+    "treeView": "treeView",
+    "treemap": "treemap",
+    "usecase": "usecase",
+    "user-journey": "userJourney",
+    "venn": "venn",
+    "wardley": "wardley",
+    "xychart": "xyChart",
+}
+
+
+def shipped_dirs() -> list[str]:
+    """Diagram directories listed as bullets in reference/diagram-types.md."""
+    return re.findall(r"^- `([^`]+)`\s*$", DIAGRAM_TYPES.read_text(), re.MULTILINE)
+
+
 def type_set() -> set[str]:
-    """Syntax page stems at the pinned version, minus README and examples, plus info."""
-    stems = {p.stem for p in SYNTAX_DIR.glob("*.md")} - {"README", "examples"}
-    return stems | {"info"}
+    """Skill types: one per shipped diagram directory, plus zenuml (an external plugin)."""
+    return {DIR_TO_TYPE[d] for d in shipped_dirs()} | {"zenuml"}
 
 
 def split_row(line: str) -> list[str]:
@@ -155,8 +195,21 @@ def builder_state(text: str) -> str:
     return match.group(1) if match else ""
 
 
-def run_check_markdown(*files: Path, timeout: int = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [BASH, str(CHECK), "--markdown", *map(str, files)],
-        capture_output=True, text=True, timeout=timeout,
-    )
+def run_see_markdown(*files: Path, timeout: int = 600) -> subprocess.CompletedProcess:
+    """Run `node scripts/see.mjs` once per file; the result merges stdout and stderr in order.
+
+    --no-png skips rasterising (about 85% of see's time) while keeping the v13 render and v12 parse;
+    --out is a throwaway directory, so the suite never writes to the user's cache. The
+    return code is the highest per-file code (0 only if every file passed).
+    """
+    stdout, stderr, code = [], [], 0
+    with tempfile.TemporaryDirectory() as out:
+        for file in files:
+            result = subprocess.run(
+                [NODE or "node", str(SEE), str(file), "--no-png", "--out", out],
+                capture_output=True, text=True, timeout=timeout,
+            )
+            stdout.append(result.stdout)
+            stderr.append(result.stderr)
+            code = max(code, result.returncode)
+    return subprocess.CompletedProcess(["see", *map(str, files)], code, "".join(stdout), "".join(stderr))

@@ -1,7 +1,7 @@
 # Sankey diagram
 
 ## Keywords
-`sankey` (alias `sankey-beta`). Status: beta (the page calls it experimental).
+`sankey` (alias `sankey-beta`). Status: stable on Mermaid 12.4.1, since v10.3.0.
 
 ## When to use
 Show quantities flowing from sources to targets, with link width proportional to the value.

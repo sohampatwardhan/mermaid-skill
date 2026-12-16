@@ -1,7 +1,7 @@
 # Diagram IR — shared rules
 
 `scripts/render.py` turns a JSON document (the **IR**) into Mermaid source. Same JSON in, same
-text out; it does not render. Pipe the output through `scripts/check.sh` before use. The IR is
+text out; it does not render. Pipe the output through `scripts/see.mjs` before use. The IR is
 an optional fast path for structured content — a type has a builder only where it is 100%
 reliable. Per-type keys, with a worked `maximal.json`, are in each `reference/catalog/<type>.md`
 Builder section. Which types have a builder is [coverage.md](coverage.md). This file is the rules
