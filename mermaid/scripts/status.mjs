@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const ri = args.indexOf("--root");
 const root = ri >= 0 ? args[ri + 1] : defaultRoot;
-if (ri >= 0 && !root) {
+if (ri >= 0 && (!root || root.startsWith("--"))) {
   console.error("status.mjs: --root needs a directory");
   process.exit(2);
 }

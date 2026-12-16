@@ -11,6 +11,9 @@ import { compatCheck } from "./render.mjs";
 
 export const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+// Matches prose ("experimental", "beta") and also a `-beta` keyword in the page's examples, on purpose:
+// treemap and ishikawa parse unsuffixed on 12.4.1 only because its detectors prefix-match, while
+// their pages document `treemap-beta` / `ishikawa-beta`. Upstream still calls them beta that way.
 const BETA_PAGE = /\b(experimental|beta)\b/i;
 const FENCE = /^```(\w*)[^\n]*\n([\s\S]*?)^```/gm;
 

@@ -16,11 +16,21 @@ import { fileURLToPath } from "node:url";
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const ri = args.indexOf("--root");
+const die = (msg, code = 1) => {
+  console.error(`pins: ${msg}`);
+  process.exit(code);
+};
+if (ri >= 0 && (!args[ri + 1] || args[ri + 1].startsWith("--"))) die("--root needs a directory", 2);
 // --root names the skill root (holds scripts/); default: this skill.
 const here = join(ri >= 0 ? args[ri + 1] : join(dirname(fileURLToPath(import.meta.url)), ".."), "scripts");
 const statusScript = join(dirname(fileURLToPath(import.meta.url)), "status.mjs");
 const channelsPath = join(here, "channels.json");
-const channels = JSON.parse(readFileSync(channelsPath, "utf8"));
+let channels;
+try {
+  channels = JSON.parse(readFileSync(channelsPath, "utf8"));
+} catch (e) {
+  die(`cannot read ${channelsPath}: ${e.code ?? e.message}`);
+}
 
 async function distTags() {
   if (process.env.MERMAID_SKILL_DIST_TAGS) return JSON.parse(process.env.MERMAID_SKILL_DIST_TAGS);
@@ -29,7 +39,12 @@ async function distTags() {
   return res.json();
 }
 
-const tags = await distTags();
+let tags;
+try {
+  tags = await distTags();
+} catch (e) {
+  die(`cannot read the mermaid dist-tags: ${String(e.cause?.message ?? e.message).split("\n")[0]}`);
+}
 const proposed = {};
 for (const [name, ch] of Object.entries(channels)) {
   const version = tags[ch.npmTag];
@@ -47,7 +62,12 @@ const files = [channelsPath];
 for (const ch of Object.values(channels)) {
   files.push(join(here, ch.deps, "package.json"), join(here, ch.deps, "package-lock.json"));
 }
-const snapshot = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
+let snapshot;
+try {
+  snapshot = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
+} catch (e) {
+  die(`cannot read ${e.path ?? "a pinned file"}: ${e.code ?? e.message}`);
+}
 const restore = () => {
   for (const [f, text] of snapshot) writeFileSync(f, text);
 };
@@ -57,14 +77,18 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-for (const [name, ch] of Object.entries(channels)) {
-  ch.version = proposed[name];
-  const pkgPath = join(here, ch.deps, "package.json");
-  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-  pkg.dependencies.mermaid = proposed[name];
-  writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+try {
+  for (const [name, ch] of Object.entries(channels)) {
+    ch.version = proposed[name];
+    const pkgPath = join(here, ch.deps, "package.json");
+    const pkg = JSON.parse(snapshot.get(pkgPath));
+    pkg.dependencies.mermaid = proposed[name];
+    writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+  }
+  writeFileSync(channelsPath, JSON.stringify(channels, null, 2) + "\n");
+} catch (e) {
+  fail(`cannot write the new pins (${e.code ?? e.message})`);
 }
-writeFileSync(channelsPath, JSON.stringify(channels, null, 2) + "\n");
 
 // Child output goes to stderr: stdout carries only the pins report.
 const run = (what, cmd, cmdArgs, cwd) => {
