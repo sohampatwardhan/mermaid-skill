@@ -30,7 +30,7 @@ test("ok prints exactly one line and writes the png", () => {
   assert.match(r.lines[0], /^OK flowchart · \d+ ms · .+\.png · v12 ok$/);
   const png = r.lines[0].split(" · ")[2];
   assert.ok(existsSync(png));
-  assert.ok(png.startsWith(join(out, "see")));
+  assert.equal(dirname(png), out);
   assert.equal(readFileSync(png).subarray(1, 4).toString(), "PNG");
 });
 
@@ -133,11 +133,11 @@ test("--no-png keeps both checks, drops the png segment and writes no PNG", () =
   const ok = go(fx("flow-ok.mmd"));
   assert.equal(ok.status, 0);
   assert.match(ok.stdout.trim(), /^OK flowchart · \d+ ms · v12 ok$/);
-  assert.ok(!existsSync(join(dir, "see")) || readdirSync(join(dir, "see")).length === 0);
+  assert.ok(readdirSync(dir).every((n) => !n.endsWith(".png")));
   const bad = go(fx("gantt-bad-date.mmd"));
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /^FAIL gantt/);
-  assert.ok(!existsSync(join(dir, "see")) || readdirSync(join(dir, "see")).length === 0);
+  assert.ok(readdirSync(dir).every((n) => !n.endsWith(".png")));
 });
 
 test("empty fence fails without position or excerpt", () => {

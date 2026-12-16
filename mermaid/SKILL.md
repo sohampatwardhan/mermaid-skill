@@ -14,7 +14,7 @@ Mermaid lives in a Markdown ```` ```mermaid ```` fence; the viewer renders it. R
 
 1. Pick the type from the index; open only `<skill>/reference/catalog/<type>.md`. If its Builder section says `builder` and the content is structured data, `<skill>/scripts/render.py` (see [reference/ir.md](reference/ir.md)) is an optional shortcut.
 2. Write the diagram to a file, or into the note.
-3. Run `node <skill>/scripts/see.mjs <file.mmd|file.md|->`. It renders on Mermaid 13 beta (PNG) and parses on 12.4.1. Fix from the `FAIL` lines alone; do not open images while it fails. `--no-png` skips the PNG.
+3. Run `node <skill>/scripts/see.mjs <file.mmd|file.md|->`. It renders on Mermaid 13 beta (PNG) and parses on 12.4.1. Fix from the `FAIL` lines alone; do not open images while it fails.
 4. On `OK`, look once: add `--ascii` for a text view, or open the PNG if the type has none. Look again only after a layout change.
 5. Put the fence in the note. If the user wants to watch diagrams change, run `node <skill>/scripts/preview.mjs <file|dir>...` (`--port N`), give them the printed `http://127.0.0.1:<port>` URL, and open it in a browser pane if the host has one. It is for the user; never read it yourself.
 
@@ -24,7 +24,7 @@ A diagram passes only if v13 renders it and v12 parses it. `OK` lines end with `
 
 ## Beta types
 
-Status is for v12.4.1. Prefer a stable type. If you use a `beta` type, tell the user once that it is beta in v12 and may not render in older viewers.
+Status is for v12.4.1; a `-beta` keyword does not make a type beta, so trust Status. Prefer a stable type. If you use a `beta` type, tell the user once that it is beta in v12 and may not render in older viewers.
 
 ## Index
 

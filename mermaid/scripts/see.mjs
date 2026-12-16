@@ -40,7 +40,7 @@ try {
 if (args.positionals.length !== 1) die(USAGE);
 const [input] = args.positionals;
 const { ascii = false, "no-compat": noCompat = false, "no-png": noPng = false } = args.values;
-const outDir = join(args.values.out ?? cacheBase(), "see");
+const outDir = args.values.out ?? join(cacheBase(), "see"); // --out DIR: PNGs go straight into DIR
 
 let text;
 try {

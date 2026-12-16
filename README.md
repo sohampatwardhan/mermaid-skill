@@ -54,7 +54,8 @@ part of the installed skill.
 
 ## Commands
 
-Run from the skill folder (`mermaid/`) or with its absolute path. Both need Node 22+. The first
+The examples run from the repository root; from anywhere else, use the absolute path of the
+skill folder's `scripts/`. Both need Node 22+. The first
 run installs the two pinned Mermaid lines into a per-user cache; set `MERMAID_SKILL_DEPS` to use a
 prebuilt tree.
 
@@ -70,7 +71,7 @@ rendered on Mermaid 13.0.0-beta.6 and parsed on 12.4.1; it passes only if both s
 - `--ascii` also prints a text view for the types that have one.
 - `--no-compat` skips the 12.4.1 parse (the `v12` part).
 - `--no-png` renders and parses but writes no PNG (the test suite uses it).
-- `--out DIR` sets where PNGs are written (default: the per-user cache).
+- `--out DIR` writes the PNGs into `DIR` (default: `${XDG_CACHE_HOME:-~/.cache}/mermaid-skill/see/`).
 
 One line per diagram. A pass is `OK <type> · <ms> ms · <png>[ · beta type] · v12 ok`. A failure is
 `FAIL <type> · v13 <line>:<col> <message> · v12 …` followed by an excerpt and a caret. An empty
